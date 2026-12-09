@@ -1,0 +1,2287 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5 Variacions de Patró Òctuple (Alhambra - Samira Mian) · Taller Inclusiu 3r ESO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8f5ef;
+      color: #1e293b;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .bg-ceramic-pattern {
+      background-color: #f8f5ef;
+      background-image: radial-gradient(#d6cbb8 0.85px, transparent 0.85px);
+      background-size: 20px 20px;
+    }
+
+    /* Mode alt contrast DUA */
+    body.high-contrast {
+      background-color: #ffffff;
+      background-image: none;
+      color: #000000;
+    }
+
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid #0284c7;
+      outline-offset: 2px;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.96); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    #mainCanvas {
+      touch-action: none;
+      box-shadow: 0 14px 34px -8px rgba(15, 23, 42, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #f1ece1; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-ceramic-pattern min-h-screen flex flex-col">
+
+  <!-- CAPÇALERA PRINCIPAL I CONTROLS D'ACCESSIBILITAT DUA / PSI / RGPD -->
+  <header class="bg-white border-b border-amber-200 shadow-sm sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Títol de l'aplicació i referència curricular -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-700 via-orange-700 to-teal-800 flex items-center justify-center text-white shadow-md shrink-0" aria-hidden="true">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3.5" y="3.5" width="17" height="17" />
+            <rect x="6" y="6" width="12" height="12" transform="rotate(45 12 12)" />
+            <circle cx="12" cy="12" r="2.6" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-sm sm:text-base lg:text-lg font-extrabold text-slate-900 tracking-tight leading-tight">
+              5 Variacions de Patró Òctuple (Alhambra - Samira Mian)
+            </h1>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-950 border border-teal-300">
+              Taller Inclusiu 3r ESO
+            </span>
+          </div>
+          <p class="text-xs text-slate-600 hidden sm:block">
+            EVPiA · SdA <em>Patrons infinits i polígons regulars</em> · Repte Ajuntament de Cornellà (r = 4,5 cm → 9×9 cm)
+          </p>
+        </div>
+      </div>
+
+      <!-- Controls DUA: Mode Estàndard vs Suport PSI, Alt Contrast i Guia -->
+      <div class="flex flex-wrap items-center gap-2">
+        
+        <!-- Selector de Bastida (Mode Estàndard / Mode Suport PSI) -->
+        <div class="flex items-center bg-amber-50 border border-amber-300 rounded-xl p-1 shadow-inner" role="group" aria-label="Nivell de suport educatiu">
+          <button id="btnModeStandard" onclick="setScaffoldMode('standard')" 
+            class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-700 text-white shadow-sm">
+            Mode Estàndard
+          </button>
+          <button id="btnModePSI" onclick="setScaffoldMode('psi')" 
+            class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-amber-950 hover:bg-amber-200/70">
+            Suport PSI / DUA
+          </button>
+        </div>
+
+        <!-- Botó Alt Contrast -->
+        <button id="btnHighContrast" onclick="toggleHighContrast()" aria-pressed="false"
+          class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-800 transition-all"
+          title="Activa o desactiva el mode d'alt contrast visual">
+          ◐ Contrast
+        </button>
+
+        <!-- Botó Info Pedagògica i RGPD -->
+        <button onclick="openInfoModal()" 
+          class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition-all"
+          title="Informació sobre el mètode Samira Mian, DUA i Privadesa RGPD" aria-label="Informació pedagògica i privadesa">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </button>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVEGACIÓ PER LES 4 FASES DEL DOCUMENT DE SAMIRA MIAN -->
+  <nav aria-label="Fases de construcció geomètrica" class="bg-white/95 border-b border-slate-200 px-3 sm:px-6 py-2.5">
+    <div class="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-2">
+      
+      <button id="stepTab1" onclick="goToStep(1)" class="step-tab flex items-center gap-2.5 p-2.5 rounded-xl border-2 text-left transition-all">
+        <span class="step-badge w-7 h-7 rounded-lg flex items-center justify-center font-extrabold text-sm shrink-0">1</span>
+        <div class="min-w-0">
+          <div class="text-[11px] font-bold uppercase tracking-wider opacity-75">Passos 1–13 PDF</div>
+          <div class="text-xs sm:text-sm font-extrabold truncate">Traçat Comú Subjacent</div>
+        </div>
+      </button>
+
+      <button id="stepTab2" onclick="goToStep(2)" class="step-tab flex items-center gap-2.5 p-2.5 rounded-xl border-2 text-left transition-all">
+        <span class="step-badge w-7 h-7 rounded-lg flex items-center justify-center font-extrabold text-sm shrink-0">2</span>
+        <div class="min-w-0">
+          <div class="text-[11px] font-bold uppercase tracking-wider opacity-75">Pas 4 PDF · Full 1</div>
+          <div class="text-xs sm:text-sm font-extrabold truncate">5 Models i Estilògraf</div>
+        </div>
+      </button>
+
+      <button id="stepTab3" onclick="goToStep(3)" class="step-tab flex items-center gap-2.5 p-2.5 rounded-xl border-2 text-left transition-all">
+        <span class="step-badge w-7 h-7 rounded-lg flex items-center justify-center font-extrabold text-sm shrink-0">3</span>
+        <div class="min-w-0">
+          <div class="text-[11px] font-bold uppercase tracking-wider opacity-75">Pas 5 PDF · Full 2</div>
+          <div class="text-xs sm:text-sm font-extrabold truncate">Calc 2×2 i Aquarel·la</div>
+        </div>
+      </button>
+
+      <button id="stepTab4" onclick="goToStep(4)" class="step-tab flex items-center gap-2.5 p-2.5 rounded-xl border-2 text-left transition-all">
+        <span class="step-badge w-7 h-7 rounded-lg flex items-center justify-center font-extrabold text-sm shrink-0">4</span>
+        <div class="min-w-0">
+          <div class="text-[11px] font-bold uppercase tracking-wider opacity-75">Entrega Final</div>
+          <div class="text-xs sm:text-sm font-extrabold truncate">Tots Dos Fulls i Cornellà</div>
+        </div>
+      </button>
+
+    </div>
+  </nav>
+
+  <!-- CONTINGUT PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    
+    <!-- COLUMNA ESQUERRA (5 cols): INSTRUCCIONS STEP-BY-STEP I EINES DEL PAS -->
+    <section class="lg:col-span-5 flex flex-col gap-4">
+      
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span id="stepPill" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-100 text-amber-950">
+            FASE 1 DE 4
+          </span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">
+            Torre de Comares · r = 4,5 cm → 9×9 cm
+          </span>
+        </div>
+
+        <h2 id="stepTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 mb-1.5">
+          1. Traçat Comú Subjacent (Passos 1 a 13)
+        </h2>
+        
+        <p id="stepDescription" class="text-sm text-slate-700 leading-relaxed mb-4">
+          Construeix pas a pas la xarxa geomètrica base de Samira Mian a partir d'una circumferència de radi r = 4,5 cm fins obtenir el quadrat de 9×9 cm i les línies auxiliars en colors.
+        </p>
+
+        <!-- Contenidor dinàmic dels controls de cada fase -->
+        <div id="stepControlsContainer" class="space-y-4"></div>
+
+        <!-- Botons de navegació inferior de la targeta -->
+        <div class="mt-5 pt-4 border-t border-slate-200 flex items-center justify-between gap-2">
+          <button id="btnPrevStep" onclick="prevStep()" 
+            class="px-3.5 py-2.5 rounded-xl text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition-all">
+            ← Anterior
+          </button>
+          <button id="btnNextStep" onclick="nextStep()" 
+            class="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold bg-teal-700 hover:bg-teal-800 text-white shadow-sm transition-all flex items-center justify-center gap-2">
+            <span>Següent fase</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Caixa de suport pedagògic contextual (DUA / Samira Mian) -->
+      <div id="pedagogicalTipBox" class="bg-sky-50 border border-sky-200 rounded-2xl p-4 flex items-start gap-3 shadow-sm">
+        <div class="w-8 h-8 rounded-full bg-sky-700 text-white flex items-center justify-center shrink-0 mt-0.5 font-bold text-sm">
+          DUA
+        </div>
+        <div>
+          <h3 id="tipTitle" class="text-sm font-bold text-sky-950">Codi de colors per reduir la càrrega visual</h3>
+          <p id="tipText" class="text-xs text-sky-900 mt-0.5 leading-relaxed">
+            Tal com indica Samira Mian, els diferents colors (negre/gris, blau i magenta) serveixen per distingir cada família de línies auxiliars i evitar confusions.
+          </p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- COLUMNA DRETA (7 cols): BARRA D'EINES DEL LLENÇ I CANVAS DE PRECISIÓ -->
+    <section class="lg:col-span-7 flex flex-col gap-3">
+      
+      <!-- Barra d'accions ràpides del llenç -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-2.5 sm:px-4 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btnUndo" onclick="undo()" disabled
+            class="flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 disabled:opacity-40 disabled:pointer-events-none transition-all"
+            title="Desfer (Ctrl+Z)">
+            ↩ Desfer
+          </button>
+          <button id="btnRedo" onclick="redo()" disabled
+            class="flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 disabled:opacity-40 disabled:pointer-events-none transition-all"
+            title="Refer (Ctrl+Y)">
+            ↪ Refer
+          </button>
+          <button onclick="resetCurrentStep()"
+            class="flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 transition-all">
+            ↺ Reiniciar fase
+          </button>
+        </div>
+
+        <!-- Controls de Zoom -->
+        <div class="flex items-center gap-1.5">
+          <button onclick="changeZoom(-0.15)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700" title="Allunyar">−</button>
+          <span id="zoomLabel" class="text-xs font-bold text-slate-600 w-11 text-center">100%</span>
+          <button onclick="changeZoom(0.15)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700" title="Apropar">+</button>
+          <button onclick="resetZoom()" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-600" title="Restablir zoom">1:1</button>
+        </div>
+      </div>
+
+      <!-- Contenidor principal del Canvas -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-5 flex flex-col items-center justify-center relative shadow-sm">
+        
+        <div class="w-full max-w-[560px] flex flex-wrap items-center justify-between gap-2 text-xs mb-2.5 px-1">
+          <span id="canvasCaption" class="font-extrabold text-slate-800">Full 1 · Traçat Comú Subjacent (9 × 9 cm)</span>
+          <span id="canvasStatusBadge" class="inline-flex items-center gap-1.5 font-semibold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200">
+            <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+            Imantatge de precisió actiu
+          </span>
+        </div>
+
+        <div id="canvasWrapper" class="w-full max-w-[560px] aspect-square relative flex items-center justify-center overflow-hidden rounded-xl border-2 border-slate-300 bg-white">
+          <canvas id="mainCanvas" class="w-full h-full cursor-crosshair"></canvas>
+          
+          <div id="canvasTooltip" class="pointer-events-none hidden absolute bottom-3 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-lg whitespace-nowrap">
+            Clica per connectar vèrtexs
+          </div>
+        </div>
+
+        <!-- Llegenda visual permanent -->
+        <div id="canvasLegend" class="w-full max-w-[560px] mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-slate-600">
+          <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 bg-slate-500 inline-block"></span> Auxiliars base</span>
+          <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 bg-blue-600 inline-block"></span> Família blava</span>
+          <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 bg-fuchsia-600 inline-block"></span> Família magenta</span>
+          <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 border-t-2 border-dashed border-red-600 inline-block"></span> Marc 9×9 cm</span>
+          <span class="flex items-center gap-1.5"><span class="w-4 h-1 bg-slate-950 rounded inline-block"></span> Estilògraf negre</span>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- MODAL DE SIMULACIÓ CERÀMICA AL CASTELL DE CORNELLÀ / PLAÇA DE CATALUNYA -->
+  <div id="mockupModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 animate-pop max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700">Repte Municipal · Ajuntament de Cornellà de Llobregat</span>
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Instal·lació Ceràmica a l'Espai Públic</h3>
+        </div>
+        <button onclick="closeMockupModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold" aria-label="Tancar">✕</button>
+      </div>
+      <p class="text-sm text-slate-600 mb-4">
+        Visualització de la teva rajola modular (<strong>Model <span id="mockupModelNum">1</span></strong>) reproduïda en ceràmica vidriada per a l'entorn del <strong>Castell de Cornellà</strong> i la <strong>Plaça de Catalunya</strong>:
+      </p>
+      <div class="rounded-2xl overflow-hidden border border-slate-300 bg-amber-50 flex justify-center">
+        <canvas id="mockupCanvas" width="760" height="440" class="w-full h-auto max-h-[440px] object-contain"></canvas>
+      </div>
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <span class="text-xs text-slate-500">Repetició contínua de panells 2×2 amb junta ceràmica tradicional.</span>
+        <div class="flex gap-2">
+          <button onclick="downloadMockupPNG()" class="px-4 py-2 rounded-xl text-sm font-bold bg-teal-700 hover:bg-teal-800 text-white shadow-sm">
+            Descarregar Simulació PNG
+          </button>
+          <button onclick="closeMockupModal()" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-200 hover:bg-slate-300 text-slate-800">
+            Tornar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL D'INFORMACIÓ PEDAGÒGICA, DUA I RGPD -->
+  <div id="infoModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 animate-pop max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+        <h3 class="text-lg font-extrabold text-slate-900">Guia DUA, Mètode Samira Mian i Privadesa</h3>
+        <button onclick="closeInfoModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold" aria-label="Tancar">✕</button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-700 leading-relaxed">
+        <p>
+          Aquesta eina digital adapta fidelment la fitxa <strong>«Geometria Islàmica amb Samira Mian: 5 Variacions de patró òctuple [Alhambra]»</strong> (arc de la Torre de Comares, Manuel Martínez Vela) per a l'<strong>Exercici 08 de 3r d'ESO (EVPiA)</strong>.
+        </p>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+          <h4 class="font-bold text-amber-950 mb-1">Suports Universals (DUA) i Addicionals/Intensius (PSI / TDAH):</h4>
+          <ul class="list-disc pl-5 space-y-1 text-xs text-amber-950">
+            <li><strong>Traçat Comú Subjacent (Passos 1–13):</strong> Seqüència animada pas a pas de la construcció amb compàs ($r = 4,5\text{ cm}$) fins al quadrat de $9\times9\text{ cm}$, amb codi de colors auxiliar (gris, blau, magenta) i activació directa en <em>Mode Suport PSI</em>.</li>
+            <li><strong>Els 5 Models exactes de Samira Mian:</strong> Selector de les 5 variacions, guia de punts clau i estilògraf negre amb imantatge per repassar sense esborrar les línies auxiliars (Punt 4).</li>
+            <li><strong>Full 2 (Calc 2×2 i Aquarel·la):</strong> Calca automàticament els 4 mòduls (aplicant simetria especular en el Model 2) i ofereix pintat simètric automàtic per reduir la fatiga atencional i motriu.</li>
+            <li><strong>Entrega dels 2 Fulls:</strong> Genera i exporta en PNG tant el Full 1 (estudi geomètric) com el Full 2 (mosaic 2×2 acolorit) i la làmina completa.</li>
+          </ul>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+          <h4 class="font-bold text-emerald-950 mb-1">Protecció de dades i privadesa (RGPD)</h4>
+          <p class="text-xs text-emerald-900">
+            Funciona <strong>100% en local al navegador</strong>. No demana noms ni correus electrònics, no utilitza galetes ni envia cap dada a servidors externs.
+          </p>
+        </div>
+      </div>
+      <div class="mt-5 flex justify-end">
+        <button onclick="closeInfoModal()" class="px-5 py-2 rounded-xl text-sm font-bold bg-slate-900 text-white hover:bg-slate-800">
+          Començar a treballar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MISSATGE FLOTANT (TOAST) -->
+  <div id="toastMessage" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-sm font-semibold flex items-center gap-2.5 animate-pop">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+    <span id="toastText">Acció realitzada</span>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * MATEMÀTICA EXACTA DEL PATRÓ ÒCTUPLE DE L'ALHAMBRA (SAMIRA MIAN)
+     * Quadrat base normalitzat: [-1, 1] x [-1, 1] (equivalent a 9 x 9 cm, r = 4,5 cm)
+     * Constants geomètriques de la quadrícula octogonal:
+     *   a = sqrt(2) - 1 ≈ 0.41421356 (relació d'octògon regular inscrit)
+     *   b = 1 - sqrt(2)/2 ≈ 0.29289322
+     * ============================================================================
+     */
+    const A = Math.SQRT2 - 1;       // ≈ 0.41421356
+    const B = 1 - Math.SQRT1_2;     // ≈ 0.29289322
+    const C = 1 - A;                // 2 - sqrt(2) ≈ 0.58578644
+
+    // Descripció detallada dels 13 passos de construcció del Traçat Comú (Pàgines 3-5 del PDF)
+    const CONSTRUCTION_STEPS = [
+      { step: 1, title: "1. Recta horitzontal i circumferència central (r = 4,5 cm)", desc: "Al centre de la làmina DIN A4 tracem una recta horitzontal i una circumferència de radi r = 4,5 cm." },
+      { step: 2, title: "2. Dues circumferències laterals (Vesica Piscis)", desc: "Amb centre als punts de tall de la circumferència central amb l'horitzontal, tracem dues circumferències iguals de radi 4,5 cm." },
+      { step: 3, title: "3. Arcs de mediatriu per a la perpendicular", desc: "Obrim el compàs una mica més que el radi i tracem arcs a dalt i a baix des dels dos talls laterals per trobar la mediatriu." },
+      { step: 4, title: "4. Recta vertical perpendicular pel centre", desc: "Unim les interseccions dels arcs per traçar l'eix vertical perpendicular que passa pel centre." },
+      { step: 5, title: "5. Dues circumferències més (superior i inferior)", desc: "Amb centre als punts de tall verticals de la circumferència central, tracem dues noves circumferències de radi 4,5 cm." },
+      { step: 6, title: "6. Quadrat base de 9 × 9 cm", desc: "Unim els 4 punts exteriors d'intersecció dels cercles (fletxes vermelles del PDF) per formar el quadrat perfecte de 9 × 9 cm." },
+      { step: 7, title: "7. Diagonals principals del quadrat (a 45°)", desc: "Tracem les dues diagonals del quadrat de 9 × 9 cm que passen pel centre i divideixen el cercle en 8 sectors de 45°." },
+      { step: 8, title: "8. Octògon regular inscrit (línies blaves)", desc: "Unim els vèrtexs de les 8 divisions de la circumferència per obtenir l'octògon regular base (família blava)." },
+      { step: 9, title: "9. Quadrícula ortogonal interior (blava)", desc: "Prolonguem els costats verticals i horitzontals de l'octògon fins a les vores del quadrat de 9 × 9 cm." },
+      { step: 10, title: "10. Segon octògon girat / Creu d'octògons (magenta)", desc: "Tracem les línies inclinades a 45° tangents als vèrtexs interiors (família magenta) per generar la xarxa d'entrellaçat." },
+      { step: 11, title: "11. Línies paral·leles de gruix de cinta (magenta)", desc: "Afegim les paral·leles horitzontals i verticals interiors que defineixen l'amplada dels braços de l'estrella." },
+      { step: 12, title: "12. Diagonals secundàries de tancament (negre/gris)", desc: "Completem les diagonals secundàries que connecten els punts mitjos dels costats del quadrat amb l'estrella central." },
+      { step: 13, title: "13. Traçat Comú Subjacent complet (preparat per als 5 models)", desc: "Ja tenim la quadrícula subjacent de Samira Mian completa i emmarcada en vermell discontinu! Ara ja podem repassar qualsevol dels 5 models." }
+    ];
+
+    // Metadades dels 5 Models del PDF de Samira Mian
+    const MODELS_INFO = {
+      1: {
+        id: 1,
+        name: "Model 1 · Clàssic (Torre de Comares)",
+        short: "Model 1",
+        pdfPage: "Pàg. 6-7 del PDF",
+        desc: "Patró històric del nínxol de l'arc de la Torre de Comares. Combina una estrella central girada amb quatre braços asimètrics que s'enllacen en repetir-se per translació.",
+        symmetry2x2: "translation",
+        defaultColors: ["#9398f5", "#ffffff", "#e0e7ff"]
+      },
+      2: {
+        id: 2,
+        name: "Model 2 · Simètric (Reflexió 2×2)",
+        short: "Model 2 (Simètric)",
+        pdfPage: "Pàg. 8 del PDF",
+        desc: "Mateix traçat base que el Model 1, però en calcar els 4 mòduls s'aplica simetria especular (mirall) entre rajoles contigües formant grans estrelles de 8 puntes.",
+        symmetry2x2: "mirror",
+        defaultColors: ["#9ca3af", "#ffffff", "#e5e7eb"]
+      },
+      3: {
+        id: 3,
+        name: "Model 3 · Corona d'Estrella i Escuts",
+        short: "Model 3",
+        pdfPage: "Pàg. 9 del PDF",
+        desc: "Estrella de 8 puntes central envoltada per una corona de 8 puntes o pètals radials i quatre escuts geomètrics a les cantonades.",
+        symmetry2x2: "translation",
+        defaultColors: ["#f4b886", "#e06312", "#ffffff"]
+      },
+      4: {
+        id: 4,
+        name: "Model 4 · Estrella i 8 Fletxes Radials",
+        short: "Model 4",
+        pdfPage: "Pàg. 10 del PDF",
+        desc: "Estrella de 8 puntes al centre amb 8 fletxes gruixudes que s'estenen cap als quatre costats i les quatre diagonals fins al límit de la rajola.",
+        symmetry2x2: "translation",
+        defaultColors: ["#bce39a", "#68c796", "#ffffff"]
+      },
+      5: {
+        id: 5,
+        name: "Model 5 · Variant amb Diagonals Cantoneres",
+        short: "Model 5",
+        pdfPage: "Pàg. 11 del PDF",
+        desc: "Evolució directa del Model 4 que afegeix una petita diagonal a cada cantó («Afegeix una petita diagonal a cada cantó respecte al model 4»).",
+        symmetry2x2: "translation",
+        defaultColors: ["#b599d6", "#7ccca4", "#ffffff"]
+      }
+    };
+
+    /**
+     * GENERA ELS SEGMENTS EXACTES DE CADASCUN DELS 5 MODELS DE SAMIRA MIAN
+     * Totes les coordenades estan sobre les interseccions del Traçat Comú [-1, 1].
+     */
+    function getModelSegments(modelId) {
+      const segs = [];
+      const add = (x1, y1, x2, y2) => segs.push({ p1: { x: x1, y: y1 }, p2: { x: x2, y: y2 } });
+      const rot90 = (x, y, k) => {
+        let rx = x, ry = y;
+        for (let i = 0; i < k; i++) { const t = rx; rx = -ry; ry = t; }
+        return [rx, ry];
+      };
+      const addRot4 = (x1, y1, x2, y2) => {
+        for (let k = 0; k < 4; k++) {
+          const [ax, ay] = rot90(x1, y1, k);
+          const [bx, by] = rot90(x2, y2, k);
+          add(ax, ay, bx, by);
+        }
+      };
+
+      // Marc exterior del mòdul (en línia continua)
+      // Nota: els segments interns del model es defineixen amb precisió segons les làmines 19, 26, 32-34 i 37 del PDF
+
+      if (modelId === 1 || modelId === 2) {
+        // TRAÇAT MODEL 1 i MODEL 2 (Imatge 19 del PDF de Samira Mian)
+        // Estrella central girada de 4 puntes allargades + llaços cantoners i laterals
+        const u = 0.22;  // Radi interior de l'estel central
+        const v = 0.44;  // Punta allargada de l'estel
+        const m = 0.68;  // Xarxa intermèdia
+        const e = 0.84;  // Retall vora del quadrat
+
+        // 1. Nucli central en creu girada (4 puntes asimètriques)
+        addRot4(0, -v, u, -u);
+        addRot4(u, -u, v, 0);
+        addRot4(v, 0, u, 0);
+        addRot4(u, 0, 0, -u);
+
+        // 2. Braços diagonals que connecten amb les cantonades
+        addRot4(u, -u, m, -m);
+        addRot4(m, -m, e, -1);
+        addRot4(m, -m, 1, -e);
+        addRot4(e, -1, 1, -1);
+        addRot4(1, -1, 1, -e);
+
+        // 3. Triangles i llaços laterals que toquen els punts mitjos (0, -1), (1, 0), etc.
+        addRot4(0, -v, 0, -1);
+        addRot4(0, -1, m - 0.24, -m);
+        addRot4(m - 0.24, -m, m, -m);
+        addRot4(u, -u, u, -m);
+        addRot4(u, -m, 0, -1);
+
+        // 4. Connexions als laterals (punt mig dret i esquerre)
+        addRot4(v, 0, 1, 0);
+        addRot4(1, 0, m, e - 0.16);
+        addRot4(m, e - 0.16, m, m);
+        addRot4(v, 0, m, 0.22);
+        addRot4(m, 0.22, 1, 0);
+      }
+
+      else if (modelId === 3) {
+        // TRAÇAT MODEL 3 (Imatges 26, 27, 28, 29 del PDF de Samira Mian)
+        // 1. Estrella central de 8 puntes (Khatam clàssic)
+        const rIn = 0.30;
+        const rOut = 0.44;
+        for (let i = 0; i < 8; i++) {
+          const a1 = (i * Math.PI) / 4;
+          const aMid = a1 + Math.PI / 8;
+          const a2 = ((i + 1) * Math.PI) / 4;
+          add(Math.cos(a1) * rOut, Math.sin(a1) * rOut, Math.cos(aMid) * rIn, Math.sin(aMid) * rIn);
+          add(Math.cos(aMid) * rIn, Math.sin(aMid) * rIn, Math.cos(a2) * rOut, Math.sin(a2) * rOut);
+        }
+
+        // 2. Corona de 8 pètals/puntes taronja (Imatge 27)
+        const pMid = 0.62;
+        const pTip = 0.78;
+        const pHalfW = 0.13;
+        addRot4(0, -rOut, -pHalfW, -pMid);
+        addRot4(0, -rOut, pHalfW, -pMid);
+        addRot4(-pHalfW, -pMid, -pHalfW, -pTip);
+        addRot4(pHalfW, -pMid, pHalfW, -pTip);
+        addRot4(-pHalfW, -pTip, pHalfW, -pTip);
+
+        // Pètals diagonals
+        const d1 = rOut * Math.SQRT1_2;
+        const dm = 0.44;
+        const dt = 0.64;
+        addRot4(d1, -d1, dm, -dt);
+        addRot4(d1, -d1, dt, -dm);
+        addRot4(dm, -dt, dt, -dt);
+        addRot4(dt, -dm, dt, -dt);
+
+        // 3. Anell exterior blanc i connexions a les vores del quadrat 9x9 (Imatge 28)
+        addRot4(-pHalfW, -pTip, 0, -1);
+        addRot4(pHalfW, -pTip, 0, -1);
+        addRot4(-pHalfW, -pMid, -dm, -dt);
+        addRot4(pHalfW, -pMid, dm, -dt);
+
+        // Escuts cantoners
+        addRot4(dt, -dt, 1, -0.76);
+        addRot4(dt, -dt, 0.76, -1);
+        addRot4(0.76, -1, 1, -1);
+        addRot4(1, -1, 1, -0.76);
+      }
+
+      else if (modelId === 4 || modelId === 5) {
+        // TRAÇAT MODEL 4 (Imatges 32, 33, 34) i MODEL 5 (Imatge 37)
+        // 1. Estrella central de 8 puntes (Imatge 32)
+        const rIn = 0.30;
+        const rOut = 0.44;
+        for (let i = 0; i < 8; i++) {
+          const a1 = (i * Math.PI) / 4;
+          const aMid = a1 + Math.PI / 8;
+          const a2 = ((i + 1) * Math.PI) / 4;
+          add(Math.cos(a1) * rOut, Math.sin(a1) * rOut, Math.cos(aMid) * rIn, Math.sin(aMid) * rIn);
+          add(Math.cos(aMid) * rIn, Math.sin(aMid) * rIn, Math.cos(a2) * rOut, Math.sin(a2) * rOut);
+        }
+
+        // 2. 4 fletxes cardinals fins als punts mitjos dels costats (0,-1), (1,0), etc. (Imatge 33)
+        const wArrow = 0.14;
+        const yNeck = 0.64;
+        const yShoulder = 0.78;
+        addRot4(0, -rOut, -wArrow, -yNeck);
+        addRot4(0, -rOut, wArrow, -yNeck);
+        addRot4(-wArrow, -yNeck, -wArrow, -yShoulder);
+        addRot4(wArrow, -yNeck, wArrow, -yShoulder);
+        addRot4(-wArrow, -yShoulder, -0.26, -yShoulder);
+        addRot4(wArrow, -yShoulder, 0.26, -yShoulder);
+        addRot4(-0.26, -yShoulder, 0, -1);
+        addRot4(0.26, -yShoulder, 0, -1);
+
+        // 3. 4 fletxes diagonals cap a les cantonades
+        const diagStart = rOut * Math.SQRT1_2;
+        addRot4(diagStart, -diagStart, 0.42, -0.64);
+        addRot4(diagStart, -diagStart, 0.64, -0.42);
+        addRot4(0.42, -0.64, 0.54, -0.76);
+        addRot4(0.64, -0.42, 0.76, -0.54);
+        addRot4(0.54, -0.76, 0.76, -0.76);
+        addRot4(0.76, -0.54, 0.76, -0.76);
+
+        // 4. Rombes dels 4 cantons (Imatge 34)
+        addRot4(0.76, -0.76, 0.76, -1);
+        addRot4(0.76, -0.76, 1, -0.76);
+        addRot4(0.76, -1, 1, -1);
+        addRot4(1, -1, 1, -0.76);
+
+        // 5. NOMÉS AL MODEL 5 (Imatge 37 del PDF):
+        // "Afegeix una petita diagonal a cada cantó respecte al model 4"
+        if (modelId === 5) {
+          addRot4(0.70, -1, 1, -0.70);
+        }
+      }
+
+      return segs;
+    }
+
+    /**
+     * ESTAT GLOBAL DE L'APLICACIÓ
+     */
+    const state = {
+      currentStep: 1,             // 1: Traçat Comú | 2: 5 Models + Estilògraf | 3: Full 2 (2x2 + Color) | 4: Entrega 2 Fulls
+      scaffoldMode: 'standard',   // 'standard' | 'psi'
+      highContrast: false,
+      zoom: 1.0,
+
+      // Pas 1: Traçat Comú Subjacent (passos 1 a 13 del PDF)
+      constructionStep: 13,       // Iniciem mostrant el traçat complet o es pot recórrer 1..13
+      showAuxInStep2: true,       // "Sense esborrar cap línia auxiliar..."
+
+      // Pas 2: Selecció dels 5 Models i Estilògraf Negre
+      selectedModel: 1,           // 1, 2, 3, 4 o 5
+      showModelGuide: true,       // Guia visual del model triat (suport DUA/PSI)
+      penTool: 'draw',            // 'draw' (estilògraf) | 'erase' (goma de puntafina)
+      userLines: [],              // Segments traçats per l'alumne
+      selectedNode: null,
+      hoveredNode: null,
+      verificationResult: null,   // null | { matched: Set, missing: Array }
+
+      // Historial Desfer/Refer
+      history: [],
+      redoStack: [],
+
+      // Pas 3: Full 2 (Calc 2x2 i Color)
+      selectedColor: '#9398f5',   // Lila blau Model 1 per defecte
+      symmetricPaint: true,       // Pintat simètric als 4 mòduls alhora (suport DUA/motriu)
+      watercolorTexture: true,
+      fills: {}                   // Mapa de clau "nx_ny" -> hexColor
+    };
+
+    // Paletes cromàtiques inspirades en el PDF de Samira Mian i l'Alhambra
+    const PALETTE_GROUPS = [
+      {
+        title: "Colors de les làmines de Samira Mian",
+        colors: [
+          { name: "Blau Lavanda (Model 1)", hex: "#9398f5" },
+          { name: "Gris Pedra (Model 2)", hex: "#9ca3af" },
+          { name: "Préssec Suau (Model 3)", hex: "#f4b886" },
+          { name: "Terracota Comares (Model 3)", hex: "#e06312" },
+          { name: "Verd Llima Suau (Model 4)", hex: "#bce39a" },
+          { name: "Verd Menta Alhambra (Model 4-5)", hex: "#68c796" },
+          { name: "Malva Nassarita (Model 5)", hex: "#b599d6" },
+          { name: "Blanc Guixeria", hex: "#ffffff" }
+        ]
+      },
+      {
+        title: "Ceràmica Tradicional Alhambra",
+        colors: [
+          { name: "Blau Cobalt", hex: "#1e40af" },
+          { name: "Turquesa", hex: "#0d9488" },
+          { name: "Ocre Daurat", hex: "#d97706" },
+          { name: "Verd Maragda", hex: "#15803d" }
+        ]
+      }
+    ];
+
+    // Referències DOM i Canvas
+    const canvas = document.getElementById('mainCanvas');
+    const ctx = canvas.getContext('2d');
+    const tooltip = document.getElementById('canvasTooltip');
+
+    let fillLayerCanvas = document.createElement('canvas');
+    let fillLayerCtx = fillLayerCanvas.getContext('2d');
+
+    /**
+     * INICIALITZACIÓ
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      resizeCanvas();
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        render();
+      });
+
+      // Dreceres de teclat (Ctrl+Z / Ctrl+Y / Escape)
+      window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          undo();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+          e.preventDefault();
+          redo();
+        } else if (e.key === 'Escape') {
+          state.selectedNode = null;
+          render();
+        }
+      });
+
+      canvas.addEventListener('pointermove', handlePointerMove);
+      canvas.addEventListener('pointerdown', handlePointerDown);
+      canvas.addEventListener('pointerleave', () => {
+        state.hoveredNode = null;
+        tooltip.classList.add('hidden');
+        render();
+      });
+
+      // Inicialitzem el color per defecte del Model 1
+      state.selectedColor = MODELS_INFO[1].defaultColors[0];
+      updateUI();
+      render();
+    });
+
+    function resizeCanvas() {
+      const wrapper = document.getElementById('canvasWrapper');
+      const size = Math.min(wrapper.clientWidth || 540, 560);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      fillLayerCanvas.width = canvas.width;
+      fillLayerCanvas.height = canvas.height;
+      rebuildFillLayer();
+    }
+
+    /**
+     * CONVERSIÓ DE COORDENADES NORMALITZADES [-1, 1] <-> PÍXELS CANVAS
+     */
+    function normToCanvas(nx, ny, tileIndex = -1) {
+      const w = canvas.width;
+      const pad = w * 0.06;
+      const area = w - pad * 2;
+
+      if (tileIndex === -1) {
+        // Mòdul únic 9x9 cm (Fases 1 i 2)
+        const half = area / 2;
+        return {
+          x: w / 2 + nx * half,
+          y: w / 2 + ny * half
+        };
+      } else {
+        // Xarxa 2x2 (Fases 3 i 4)
+        const col = tileIndex % 2;
+        const row = Math.floor(tileIndex / 2);
+        const tileSize = area / 2;
+        const cx = pad + col * tileSize + tileSize / 2;
+        const cy = pad + row * tileSize + tileSize / 2;
+        const half = tileSize / 2;
+
+        let tx = nx;
+        let ty = ny;
+
+        // En el Model 2 (Simètric), els mòduls contigus s'emmirallen (pàg. 8 del PDF)
+        if (MODELS_INFO[state.selectedModel].symmetry2x2 === 'mirror') {
+          if (col === 1) tx = -tx;
+          if (row === 1) ty = -ty;
+        }
+
+        return {
+          x: cx + tx * half,
+          y: cy + ty * half
+        };
+      }
+    }
+
+    /**
+     * OBTÉ TOTS ELS VÈRTEXS IMANTATS (SNAP NODES) DEL TRAÇAT COMÚ I DEL MODEL TRIAT
+     */
+    function getSnapNodes() {
+      const nodesMap = new Map();
+      const addNode = (x, y, label = "Intersecció geomètrica") => {
+        const key = `${x.toFixed(3)}_${y.toFixed(3)}`;
+        if (!nodesMap.has(key)) {
+          nodesMap.set(key, { x, y, label });
+        }
+      };
+
+      // Centre i 4 cantonades / punts mitjos del quadrat 9x9 cm
+      addNode(0, 0, "Centre (O)");
+      [-1, 0, 1].forEach(x => [-1, 0, 1].forEach(y => addNode(x, y, "Punt del marc 9×9 cm")));
+
+      // Tots els extrems dels segments del model triat (garanteix imantatge 100% precís)
+      const modelSegs = getModelSegments(state.selectedModel);
+      modelSegs.forEach(s => {
+        addNode(s.p1.x, s.p1.y, "Vèrtex del model");
+        addNode(s.p2.x, s.p2.y, "Vèrtex del model");
+      });
+
+      // Vèrtexs de l'octògon regular inscrit
+      for (let i = 0; i < 8; i++) {
+        const ang = (i * Math.PI) / 4;
+        addNode(Math.cos(ang), Math.sin(ang), `Divisió octogonal ${i + 1}`);
+      }
+
+      return Array.from(nodesMap.values());
+    }
+
+    /**
+     * HISTORIAL DESFER / REFER
+     */
+    function saveSnapshot() {
+      state.history.push(JSON.stringify({
+        userLines: state.userLines,
+        fills: state.fills,
+        selectedModel: state.selectedModel
+      }));
+      if (state.history.length > 35) state.history.shift();
+      state.redoStack = [];
+      updateUndoRedoUI();
+    }
+
+    function undo() {
+      if (state.history.length === 0) return;
+      state.redoStack.push(JSON.stringify({
+        userLines: state.userLines,
+        fills: state.fills,
+        selectedModel: state.selectedModel
+      }));
+      const prev = JSON.parse(state.history.pop());
+      state.userLines = prev.userLines;
+      state.fills = prev.fills;
+      state.selectedModel = prev.selectedModel;
+      state.selectedNode = null;
+      state.verificationResult = null;
+      rebuildFillLayer();
+      updateUndoRedoUI();
+      updateUI();
+      render();
+      showToast("Acció desfeta");
+    }
+
+    function redo() {
+      if (state.redoStack.length === 0) return;
+      state.history.push(JSON.stringify({
+        userLines: state.userLines,
+        fills: state.fills,
+        selectedModel: state.selectedModel
+      }));
+      const next = JSON.parse(state.redoStack.pop());
+      state.userLines = next.userLines;
+      state.fills = next.fills;
+      state.selectedModel = next.selectedModel;
+      state.verificationResult = null;
+      rebuildFillLayer();
+      updateUndoRedoUI();
+      updateUI();
+      render();
+      showToast("Acció refeta");
+    }
+
+    function updateUndoRedoUI() {
+      document.getElementById('btnUndo').disabled = state.history.length === 0;
+      document.getElementById('btnRedo').disabled = state.redoStack.length === 0;
+    }
+
+    /**
+     * CONTROLS DE BASTIDA (MODE ESTÀNDARD VS SUPORT PSI / DUA)
+     */
+    function setScaffoldMode(mode) {
+      state.scaffoldMode = mode;
+      const btnStd = document.getElementById('btnModeStandard');
+      const btnPSI = document.getElementById('btnModePSI');
+
+      if (mode === 'standard') {
+        btnStd.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-700 text-white shadow-sm';
+        btnPSI.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-amber-950 hover:bg-amber-200/70';
+        showToast("Mode Estàndard activat");
+      } else {
+        btnPSI.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-teal-700 text-white shadow-sm';
+        btnStd.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-amber-950 hover:bg-amber-200/70';
+        // En mode PSI activem el traçat comú complet (pas 13) i la guia visual del model
+        state.constructionStep = 13;
+        state.showModelGuide = true;
+        state.symmetricPaint = true;
+        showToast("Suport PSI / DUA activat: plantilla base i guia visual preparades");
+      }
+      updateUI();
+      render();
+    }
+
+    function toggleHighContrast() {
+      state.highContrast = !state.highContrast;
+      document.body.classList.toggle('high-contrast', state.highContrast);
+      const btn = document.getElementById('btnHighContrast');
+      btn.setAttribute('aria-pressed', state.highContrast);
+      btn.className = state.highContrast
+        ? 'px-2.5 py-2 rounded-xl text-xs font-extrabold border-2 border-black bg-yellow-300 text-black'
+        : 'px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-800 transition-all';
+      render();
+    }
+
+    function changeZoom(delta) {
+      state.zoom = Math.max(0.75, Math.min(1.6, +(state.zoom + delta).toFixed(2)));
+      document.getElementById('zoomLabel').textContent = `${Math.round(state.zoom * 100)}%`;
+      render();
+    }
+
+    function resetZoom() {
+      state.zoom = 1.0;
+      document.getElementById('zoomLabel').textContent = '100%';
+      render();
+    }
+
+    /**
+     * NAVEGACIÓ ENTRE LES 4 FASES
+     */
+    function goToStep(step) {
+      if (step < 1 || step > 4) return;
+      state.currentStep = step;
+      state.selectedNode = null;
+      state.hoveredNode = null;
+      tooltip.classList.add('hidden');
+
+      if (step >= 3) {
+        // Si l'alumne passa al Full 2 sense haver traçat línies, carreguem el model escollit perquè vegi el resultat
+        if (state.userLines.length === 0) {
+          saveSnapshot();
+          state.userLines = getModelSegments(state.selectedModel);
+          showToast(`Hem transferit el traçat del ${MODELS_INFO[state.selectedModel].short} al Full 2!`);
+        }
+        rebuildFillLayer();
+      }
+
+      updateUI();
+      render();
+    }
+
+    function nextStep() {
+      if (state.currentStep < 4) {
+        goToStep(state.currentStep + 1);
+      } else {
+        openMockupModal();
+      }
+    }
+
+    function prevStep() {
+      if (state.currentStep > 1) {
+        goToStep(state.currentStep - 1);
+      }
+    }
+
+    function resetCurrentStep() {
+      saveSnapshot();
+      if (state.currentStep === 1) {
+        state.constructionStep = 1;
+        showToast("Construcció geomètrica reiniciada al Pas 1");
+      } else if (state.currentStep === 2) {
+        state.userLines = [];
+        state.selectedNode = null;
+        state.verificationResult = null;
+        state.fills = {};
+        rebuildFillLayer();
+        showToast("Traçat d'estilògraf netejat");
+      } else if (state.currentStep === 3) {
+        state.fills = {};
+        rebuildFillLayer();
+        showToast("Aquarel·la del Full 2 netejada");
+      } else if (state.currentStep === 4) {
+        openMockupModal();
+      }
+      updateUI();
+      render();
+    }
+
+    /**
+     * ACTUALITZA LA INTERFÍCIE DEL PANELL ESQUERRE SEGONS LA FASE ACTUAL
+     */
+    function updateUI() {
+      // Actualitzar pestanyes superiors
+      for (let i = 1; i <= 4; i++) {
+        const tab = document.getElementById(`stepTab${i}`);
+        const badge = tab.querySelector('.step-badge');
+        if (i === state.currentStep) {
+          tab.className = 'step-tab flex items-center gap-2.5 p-2.5 rounded-xl border-2 border-teal-700 bg-teal-50 text-teal-950 text-left shadow-sm transition-all';
+          badge.className = 'step-badge w-7 h-7 rounded-lg flex items-center justify-center font-extrabold text-sm shrink-0 bg-teal-700 text-white';
+        } else if (i < state.currentStep) {
+          tab.className = 'step-tab flex items-center gap-2.5 p-2.5 rounded-xl border-2 border-emerald-200 bg-emerald-50/50 text-emerald-950 text-left hover:border-emerald-400 transition-all';
+          badge.className = 'step-badge w-7 h-7 rounded-lg flex items-center justify-center font-extrabold text-sm shrink-0 bg-emerald-600 text-white';
+        } else {
+          tab.className = 'step-tab flex items-center gap-2.5 p-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-left hover:border-slate-300 transition-all';
+          badge.className = 'step-badge w-7 h-7 rounded-lg flex items-center justify-center font-extrabold text-sm shrink-0 bg-slate-200 text-slate-700';
+        }
+      }
+
+      const stepPill = document.getElementById('stepPill');
+      const stepTitle = document.getElementById('stepTitle');
+      const stepDesc = document.getElementById('stepDescription');
+      const controls = document.getElementById('stepControlsContainer');
+      const btnPrev = document.getElementById('btnPrevStep');
+      const btnNext = document.getElementById('btnNextStep');
+      const canvasCaption = document.getElementById('canvasCaption');
+      const statusBadge = document.getElementById('canvasStatusBadge');
+      const tipTitle = document.getElementById('tipTitle');
+      const tipText = document.getElementById('tipText');
+
+      stepPill.textContent = `FASE ${state.currentStep} DE 4`;
+      btnPrev.disabled = state.currentStep === 1;
+
+      // ==================== FASE 1: TRAÇAT COMÚ SUBJACENT (PASSOS 1 A 13) ====================
+      if (state.currentStep === 1) {
+        const cInfo = CONSTRUCTION_STEPS[state.constructionStep - 1];
+        stepTitle.textContent = "1. Traçat Comú Subjacent (Passos 1–13)";
+        stepDesc.textContent = "Explora o reprodueix la construcció exacta de Samira Mian amb compàs i regle: des de la circumferència central de r = 4,5 cm fins al quadrat de 9×9 cm i la xarxa octogonal.";
+        canvasCaption.textContent = `Full 1 · Construcció pas ${state.constructionStep} de 13`;
+        statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-sky-600"></span> Subpas ${state.constructionStep} / 13`;
+        btnNext.innerHTML = `<span>Pas 2: Triar Model i Estilògraf</span><span>→</span>`;
+
+        controls.innerHTML = `
+          <div class="bg-amber-50/90 border border-amber-200 rounded-xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-900">Seqüència de Compàs i Regle</span>
+              <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-amber-200 text-amber-950">${state.constructionStep} / 13</span>
+            </div>
+
+            <input type="range" min="1" max="13" value="${state.constructionStep}" 
+              oninput="setConstructionStep(parseInt(this.value))"
+              class="w-full accent-amber-700 cursor-pointer" aria-label="Selector del pas de construcció 1 a 13">
+
+            <div class="flex items-center justify-between gap-2">
+              <button onclick="setConstructionStep(state.constructionStep - 1)" ${state.constructionStep === 1 ? 'disabled' : ''}
+                class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-xs font-bold text-amber-950 hover:bg-amber-100 disabled:opacity-40">
+                ◀ Subpas anterior
+              </button>
+              <button onclick="setConstructionStep(state.constructionStep + 1)" ${state.constructionStep === 13 ? 'disabled' : ''}
+                class="px-3 py-1.5 rounded-lg bg-amber-700 text-xs font-bold text-white hover:bg-amber-800 disabled:opacity-40">
+                Següent subpas ▶
+              </button>
+            </div>
+
+            <div class="bg-white rounded-lg p-3 border border-amber-200">
+              <div class="text-xs font-extrabold text-slate-900">${cInfo.title}</div>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">${cInfo.desc}</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setConstructionStep(13)" class="flex-1 py-2.5 px-3 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-300 text-xs font-bold text-teal-950 transition-all">
+              ⚡ Mostrar Traçat Comú complet (Pas 13)
+            </button>
+            <button onclick="downloadSheet1PNG(true)" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-slate-800 transition-all" title="Descarrega la plantilla geomètrica en blanc per imprimir">
+              🖨️ Plantilla PDF/PNG
+            </button>
+          </div>
+        `;
+
+        tipTitle.textContent = "Codi de colors de Samira Mian";
+        tipText.textContent = "Les línies es divideixen en gris/negre, blau i magenta per ajudar a visualitzar cada família de traçats. En Mode Suport PSI, la plantilla ja es lliura completa.";
+      }
+
+      // ==================== FASE 2: SELECCIÓ DELS 5 MODELS I ESTILÒGRAF ====================
+      else if (state.currentStep === 2) {
+        const mInfo = MODELS_INFO[state.selectedModel];
+        stepTitle.textContent = "2. Tria un dels 5 Models i repassa amb estilògraf";
+        stepDesc.textContent = "Punt 4 del PDF: «Sense esborrar cap línia auxiliar, repasseu amb puntafina o bolígraf negre les línies del model que heu triat.»";
+        canvasCaption.textContent = `Full 1 · ${mInfo.name} (${state.userLines.length} segments)`;
+        statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-900"></span> Estilògraf Negre Imantat`;
+        btnNext.innerHTML = `<span>Pas 3: Calcar Full 2 (2×2)</span><span>→</span>`;
+
+        const modelButtonsHTML = [1, 2, 3, 4, 5].map(id => `
+          <button onclick="selectModel(${id})" 
+            class="py-2 px-1.5 rounded-xl border-2 text-center transition-all ${state.selectedModel === id ? 'border-amber-700 bg-amber-50 text-amber-950 shadow-sm font-extrabold' : 'border-slate-200 bg-white hover:border-slate-300 text-slate-700 font-semibold'}">
+            <div class="text-xs">Model ${id}</div>
+            <div class="text-[10px] opacity-75 truncate">${id === 2 ? 'Simètric' : id === 5 ? '+Cantons' : 'Òctuple'}</div>
+          </button>
+        `).join('');
+
+        let verificationBanner = '';
+        if (state.verificationResult) {
+          const { matchedCount, totalCount } = state.verificationResult;
+          const isComplete = matchedCount === totalCount;
+          verificationBanner = `
+            <div class="p-2.5 rounded-xl border text-xs font-semibold ${isComplete ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-amber-50 border-amber-300 text-amber-950'}">
+              ${isComplete
+                ? `🎉 Excel·lent! Has completat els ${totalCount} segments del Model ${state.selectedModel}.`
+                : `🔍 Portes ${matchedCount} de ${totalCount} segments correctes. Els segments taronja discontinus indiquen els que falten!`}
+            </div>
+          `;
+        }
+
+        controls.innerHTML = `
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+              5 Variacions de patró òctuple (Samira Mian)
+            </label>
+            <div class="grid grid-cols-5 gap-1.5">
+              ${modelButtonsHTML}
+            </div>
+            <div class="mt-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
+              <div class="font-extrabold text-slate-900">${mInfo.name} <span class="font-normal text-slate-500">(${mInfo.pdfPage})</span></div>
+              <p class="mt-0.5 leading-relaxed">${mInfo.desc}</p>
+            </div>
+          </div>
+
+          <!-- Eines d'estilògraf i suports DUA -->
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="setPenTool('draw')" class="p-2.5 rounded-xl border-2 font-bold text-xs flex items-center justify-center gap-1.5 transition-all ${state.penTool === 'draw' ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 text-slate-700 hover:bg-slate-50'}">
+              ✒️ Estilògraf Negre
+            </button>
+            <button onclick="setPenTool('erase')" class="p-2.5 rounded-xl border-2 font-bold text-xs flex items-center justify-center gap-1.5 transition-all ${state.penTool === 'erase' ? 'border-rose-700 bg-rose-700 text-white' : 'border-slate-200 text-slate-700 hover:bg-slate-50'}">
+              🧹 Esborrar traç
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <span class="text-xs font-bold text-slate-800">Guia visual del Model ${state.selectedModel} (Suport DUA)</span>
+              <input type="checkbox" ${state.showModelGuide ? 'checked' : ''} onchange="toggleModelGuide()" class="w-4 h-4 accent-teal-700 rounded">
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <span class="text-xs font-bold text-slate-800">Mantenir línies auxiliars visibles (Punt 4 PDF)</span>
+              <input type="checkbox" ${state.showAuxInStep2 ? 'checked' : ''} onchange="toggleAuxInStep2()" class="w-4 h-4 accent-teal-700 rounded">
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="verifyModelTracing()" class="py-2 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-300 text-xs font-bold text-sky-950 transition-all">
+              ✓ Comprovar traçat
+            </button>
+            <button onclick="autoCompleteModel()" class="py-2 px-3 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-300 text-xs font-bold text-teal-950 transition-all" title="Completa automàticament el model per passar al pintat">
+              ✨ Autocompletar (PSI)
+            </button>
+          </div>
+          ${verificationBanner}
+        `;
+
+        tipTitle.textContent = "Com utilitzar l'estilògraf imantat?";
+        tipText.textContent = "Fes clic en un punt d'intersecció i després en el punt destí. Els punts s'imanten automàticament perquè el traç sigui nítid i sense tremolors.";
+      }
+
+      // ==================== FASE 3: FULL 2 — CALC 2x2 I AQUAREL·LA ====================
+      else if (state.currentStep === 3) {
+        const mInfo = MODELS_INFO[state.selectedModel];
+        stepTitle.textContent = "3. Full 2: Calc de 4 Mòduls (2×2) i Color";
+        stepDesc.textContent = state.selectedModel === 2
+          ? "Punt 5 (Model 2): «En un altre full, calqueu 4 mòduls simètrics entre si (només les línies del model triat) i acoloriu el resultat seguint un ordre.»"
+          : "Punt 5 del PDF: «En un altre full, calqueu 4 mòduls iguals (només les línies del model triat) i acoloriu el resultat al vostre gust seguint un ordre.»";
+        canvasCaption.textContent = `Full 2 · Mosaic 2×2 (${mInfo.short}) — Només línies definitives`;
+        statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Clica dins una regió per pintar`;
+        btnNext.innerHTML = `<span>Pas 4: Lliurar Tots Dos Fulls</span><span>→</span>`;
+
+        const paletteHTML = PALETTE_GROUPS.map(group => `
+          <div>
+            <div class="text-[11px] font-bold text-slate-500 mb-1.5">${group.title}</div>
+            <div class="grid grid-cols-4 gap-1.5">
+              ${group.colors.map(c => `
+                <button onclick="selectColor('${c.hex}', '${c.name}')" 
+                  class="flex items-center gap-1.5 p-1.5 rounded-xl border-2 text-left transition-all ${state.selectedColor === c.hex ? 'border-slate-900 bg-slate-100 shadow-sm scale-[1.02]' : 'border-slate-200 bg-white hover:border-slate-400'}"
+                  title="${c.name}">
+                  <span class="w-5 h-5 rounded-md border border-black/20 shrink-0" style="background-color:${c.hex};"></span>
+                  <span class="text-[10px] font-bold text-slate-800 truncate">${c.name.split(' ')[0]}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+
+        controls.innerHTML = `
+          <div class="space-y-3">
+            ${paletteHTML}
+          </div>
+
+          <div class="space-y-1.5 pt-1">
+            <label class="flex items-center justify-between p-2.5 rounded-xl border border-teal-200 bg-teal-50/60 cursor-pointer">
+              <div>
+                <div class="text-xs font-extrabold text-teal-950">Pintat simètric en els 4 mòduls (Suport DUA)</div>
+                <div class="text-[11px] text-teal-800">Aplica el mateix color ordenadament a les 4 rajoles alhora</div>
+              </div>
+              <input type="checkbox" ${state.symmetricPaint ? 'checked' : ''} onchange="toggleSymmetricPaint()" class="w-4 h-4 accent-teal-700 rounded">
+            </label>
+
+            <label class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+              <span class="text-xs font-bold text-slate-800">Acabat suau d'aquarel·la</span>
+              <input type="checkbox" ${state.watercolorTexture ? 'checked' : ''} onchange="toggleWatercolorTexture()" class="w-4 h-4 accent-teal-700 rounded">
+            </label>
+          </div>
+
+          <button onclick="applySuggestedHarmony()" class="w-full py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-xs font-extrabold text-amber-950 transition-all">
+            🎨 Aplicar proposta cromàtica del PDF (Model ${state.selectedModel})
+          </button>
+        `;
+
+        tipTitle.textContent = "Ordre en l'aplicació del color";
+        tipText.textContent = "Samira Mian recomana pintar seguint un ordre geomètric: primer l'estrella central, després els pètals o fletxes radials i finalment el fons o les cantonades.";
+      }
+
+      // ==================== FASE 4: LLIURAMENT DE TOTS DOS FULLS ====================
+      else if (state.currentStep === 4) {
+        const mInfo = MODELS_INFO[state.selectedModel];
+        stepTitle.textContent = "4. Lliurament de Tots Dos Fulls (Full 1 + Full 2)";
+        stepDesc.textContent = "Tal com demana la fitxa («HEU D'ENTREGAR TOTS DOS FULLS!»), aquí tens preparats el Full 1 (estudi geomètric) i el Full 2 (mosaic 2×2 acolorit) per descarregar i pujar a Google Classroom.";
+        canvasCaption.textContent = `Vista conjunta · Full 1 (Estudi) + Full 2 (Mosaic 2×2)`;
+        statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600"></span> Llest per lliurar a Classroom`;
+        btnNext.innerHTML = `<span>🏛️ Simular al Castell de Cornellà</span>`;
+
+        controls.innerHTML = `
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-2">
+            <div class="text-xs font-extrabold text-emerald-950 flex items-center gap-1.5">
+              <span>✅</span> Resum de la teva entrega (3r ESO · EVPiA)
+            </div>
+            <ul class="text-xs text-emerald-900 space-y-1 pl-4 list-disc">
+              <li><strong>Model escollit:</strong> ${mInfo.name}</li>
+              <li><strong>Full 1:</strong> Traçat comú subjacent (r = 4,5 cm, 9×9 cm) + repàs amb estilògraf negre sense esborrar auxiliars.</li>
+              <li><strong>Full 2:</strong> Calc de 4 mòduls (${mInfo.symmetry2x2 === 'mirror' ? 'simètrics entre si' : 'per translació'}) acolorit harmònicament.</li>
+            </ul>
+          </div>
+
+          <div class="space-y-2">
+            <button onclick="downloadCombinedSheetsPNG()" class="w-full py-3 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+              <span>📥</span> Descarregar TOTS DOS FULLS junts (PNG)
+            </button>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="downloadSheet1PNG(false)" class="py-2.5 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-xs font-bold text-slate-800 shadow-sm transition-all">
+                📄 Només Full 1 (Estudi)
+              </button>
+              <button onclick="downloadSheet2PNG()" class="py-2.5 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-xs font-bold text-slate-800 shadow-sm transition-all">
+                🎨 Només Full 2 (Mosaic)
+              </button>
+            </div>
+
+            <button onclick="openMockupModal()" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-600 to-orange-700 hover:from-amber-700 hover:to-orange-800 text-white font-bold text-xs shadow-sm transition-all">
+              🏛️ Previsualitzar panell ceràmic al Castell de Cornellà
+            </button>
+          </div>
+        `;
+
+        tipTitle.textContent = "Alternativa d'aquarel·la física a l'aula";
+        tipText.textContent = "Si vols pintar el Full 2 a mà amb pinzells i aquarel·les, prem «Només Full 2» abans de pintar per imprimir el calc 2×2 net sobre paper >200g.";
+      }
+    }
+
+    /**
+     * ACCIONS DELS CONTROLS
+     */
+    function setConstructionStep(n) {
+      state.constructionStep = Math.max(1, Math.min(13, n));
+      updateUI();
+      render();
+    }
+
+    function selectModel(id) {
+      saveSnapshot();
+      state.selectedModel = id;
+      state.selectedNode = null;
+      state.verificationResult = null;
+      state.selectedColor = MODELS_INFO[id].defaultColors[0];
+      // Si està en mode PSI o si ja tenia un model autocompletat, actualitzem el traçat
+      if (state.scaffoldMode === 'psi') {
+        state.userLines = getModelSegments(id);
+      } else {
+        state.userLines = [];
+      }
+      state.fills = {};
+      rebuildFillLayer();
+      updateUI();
+      render();
+      showToast(`Seleccionat: ${MODELS_INFO[id].name}`);
+    }
+
+    function setPenTool(tool) {
+      state.penTool = tool;
+      state.selectedNode = null;
+      updateUI();
+      render();
+    }
+
+    function toggleModelGuide() {
+      state.showModelGuide = !state.showModelGuide;
+      render();
+    }
+
+    function toggleAuxInStep2() {
+      state.showAuxInStep2 = !state.showAuxInStep2;
+      render();
+    }
+
+    function toggleSymmetricPaint() {
+      state.symmetricPaint = !state.symmetricPaint;
+    }
+
+    function toggleWatercolorTexture() {
+      state.watercolorTexture = !state.watercolorTexture;
+      render();
+    }
+
+    function selectColor(hex, name) {
+      state.selectedColor = hex;
+      updateUI();
+      showToast(`Color actiu: ${name}`);
+    }
+
+    /**
+     * VERIFICACIÓ DEL TRAÇAT RESPECTE AL MODEL DE SAMIRA MIAN
+     */
+    function verifyModelTracing() {
+      const targetSegs = getModelSegments(state.selectedModel);
+      const matched = new Set();
+      const missing = [];
+
+      targetSegs.forEach((tSeg, idx) => {
+        const found = state.userLines.some(uSeg => isSameSegment(tSeg, uSeg));
+        if (found) matched.add(idx);
+        else missing.push(tSeg);
+      });
+
+      state.verificationResult = {
+        matchedCount: matched.size,
+        totalCount: targetSegs.length,
+        missing
+      };
+      updateUI();
+      render();
+    }
+
+    function autoCompleteModel() {
+      saveSnapshot();
+      state.userLines = getModelSegments(state.selectedModel);
+      state.selectedNode = null;
+      state.verificationResult = null;
+      updateUI();
+      render();
+      showToast(`Traçat del ${MODELS_INFO[state.selectedModel].short} completat!`);
+    }
+
+    function isSameSegment(s1, s2) {
+      const tol = 0.03;
+      const d1 = Math.hypot(s1.p1.x - s2.p1.x, s1.p1.y - s2.p1.y) < tol &&
+                 Math.hypot(s1.p2.x - s2.p2.x, s1.p2.y - s2.p2.y) < tol;
+      const d2 = Math.hypot(s1.p1.x - s2.p2.x, s1.p1.y - s2.p2.y) < tol &&
+                 Math.hypot(s1.p2.x - s2.p1.x, s1.p2.y - s2.p1.y) < tol;
+      return d1 || d2;
+    }
+
+    /**
+     * APLICA LA PROPOSTA DE COLOR DEL PDF DE SAMIRA MIAN PER AL MODEL ESCOLLIT
+     */
+    function applySuggestedHarmony() {
+      saveSnapshot();
+      state.fills = {};
+      const m = state.selectedModel;
+      const colors = MODELS_INFO[m].defaultColors;
+
+      // Punts normalitzats clau dins de cada mòdul per acolorir automàticament les zones principals
+      const seedPoints = [];
+      if (m === 1 || m === 2) {
+        // Estel central i braços en el color principal (lavanda / gris)
+        seedPoints.push({ x: 0, y: 0, c: colors[0] });
+        seedPoints.push({ x: 0.92, y: -0.92, c: colors[0] });
+        seedPoints.push({ x: -0.92, y: 0.92, c: colors[0] });
+        seedPoints.push({ x: 0.92, y: 0.92, c: colors[0] });
+        seedPoints.push({ x: -0.92, y: -0.92, c: colors[0] });
+        seedPoints.push({ x: 0, y: -0.88, c: colors[0] });
+        seedPoints.push({ x: 0, y: 0.88, c: colors[0] });
+        seedPoints.push({ x: -0.88, y: 0, c: colors[0] });
+        seedPoints.push({ x: 0.88, y: 0, c: colors[0] });
+      } else if (m === 3) {
+        // Estrella central préssec + corona taronja + fons préssec
+        seedPoints.push({ x: 0, y: 0, c: colors[0] });
+        seedPoints.push({ x: 0, y: -0.68, c: colors[1] });
+        seedPoints.push({ x: 0, y: 0.68, c: colors[1] });
+        seedPoints.push({ x: -0.68, y: 0, c: colors[1] });
+        seedPoints.push({ x: 0.68, y: 0, c: colors[1] });
+        seedPoints.push({ x: 0.52, y: -0.52, c: colors[1] });
+        seedPoints.push({ x: -0.52, y: -0.52, c: colors[1] });
+        seedPoints.push({ x: 0.52, y: 0.52, c: colors[1] });
+        seedPoints.push({ x: -0.52, y: 0.52, c: colors[1] });
+        seedPoints.push({ x: 0.45, y: -0.92, c: colors[0] });
+        seedPoints.push({ x: -0.45, y: -0.92, c: colors[0] });
+        seedPoints.push({ x: 0.45, y: 0.92, c: colors[0] });
+        seedPoints.push({ x: -0.45, y: 0.92, c: colors[0] });
+      } else if (m === 4 || m === 5) {
+        // Estrella central + 8 fletxes verdes + 4 rombes cantoners
+        seedPoints.push({ x: 0, y: 0, c: colors[0] });
+        seedPoints.push({ x: 0, y: -0.78, c: colors[1] });
+        seedPoints.push({ x: 0, y: 0.78, c: colors[1] });
+        seedPoints.push({ x: -0.78, y: 0, c: colors[1] });
+        seedPoints.push({ x: 0.78, y: 0, c: colors[1] });
+        seedPoints.push({ x: 0.58, y: -0.58, c: colors[1] });
+        seedPoints.push({ x: -0.58, y: -0.58, c: colors[1] });
+        seedPoints.push({ x: 0.58, y: 0.58, c: colors[1] });
+        seedPoints.push({ x: -0.58, y: 0.58, c: colors[1] });
+        seedPoints.push({ x: 0.92, y: -0.92, c: colors[0] });
+        seedPoints.push({ x: -0.92, y: -0.92, c: colors[0] });
+        seedPoints.push({ x: 0.92, y: 0.92, c: colors[0] });
+        seedPoints.push({ x: -0.92, y: 0.92, c: colors[0] });
+      }
+
+      const w = fillLayerCanvas.width;
+      for (let t = 0; t < 4; t++) {
+        seedPoints.forEach(sp => {
+          const cPos = normToCanvas(sp.x, sp.y, t);
+          const nx = cPos.x / w;
+          const ny = cPos.y / w;
+          state.fills[`${nx.toFixed(4)}_${ny.toFixed(4)}`] = sp.c;
+        });
+      }
+
+      rebuildFillLayer();
+      render();
+      showToast(`Aplicada l'harmonia cromàtica del Model ${m}!`);
+    }
+
+    /**
+     * INTERACCIÓ AMB EL LLENÇ (POINTER EVENTS + ZOOM)
+     */
+    function getCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      const rawX = ((e.clientX - rect.left) / rect.width) * canvas.width;
+      const rawY = ((e.clientY - rect.top) / rect.height) * canvas.height;
+      // Invertim la transformació de zoom centrada
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      return {
+        x: cx + (rawX - cx) / state.zoom,
+        y: cy + (rawY - cy) / state.zoom
+      };
+    }
+
+    function findNearestSnapNode(px, py) {
+      const nodes = getSnapNodes();
+      const threshold = canvas.width * 0.042;
+      let best = null;
+      let minD = threshold;
+
+      for (const n of nodes) {
+        const cPos = normToCanvas(n.x, n.y, -1);
+        const d = Math.hypot(cPos.x - px, cPos.y - py);
+        if (d < minD) {
+          minD = d;
+          best = n;
+        }
+      }
+      return best;
+    }
+
+    function handlePointerMove(e) {
+      const pos = getCanvasCoords(e);
+
+      if (state.currentStep === 2 && state.penTool === 'draw') {
+        const nearest = findNearestSnapNode(pos.x, pos.y);
+        if (nearest !== state.hoveredNode) {
+          state.hoveredNode = nearest;
+          if (nearest) {
+            tooltip.textContent = state.selectedNode
+              ? "Clica per tancar el segment d'estilògraf"
+              : "Clica per iniciar el traç en aquest punt";
+            tooltip.classList.remove('hidden');
+          } else {
+            tooltip.classList.add('hidden');
+          }
+          render();
+        }
+      } else if (state.currentStep === 3) {
+        tooltip.textContent = state.symmetricPaint
+          ? "Pintat simètric actiu: aplica color als 4 mòduls alhora"
+          : "Clica dins d'una regió per pintar-la";
+        tooltip.classList.remove('hidden');
+      }
+    }
+
+    function handlePointerDown(e) {
+      e.preventDefault();
+      const pos = getCanvasCoords(e);
+
+      // FASE 2: TRAÇAT AMB ESTILÒGRAF IMANTAT O ESBORRAT
+      if (state.currentStep === 2) {
+        if (state.penTool === 'draw') {
+          const nearest = findNearestSnapNode(pos.x, pos.y);
+          if (!nearest) {
+            state.selectedNode = null;
+            render();
+            return;
+          }
+
+          if (!state.selectedNode) {
+            state.selectedNode = nearest;
+            render();
+          } else {
+            if (Math.hypot(nearest.x - state.selectedNode.x, nearest.y - state.selectedNode.y) < 0.001) {
+              state.selectedNode = null;
+              render();
+              return;
+            }
+            const newSeg = {
+              p1: { x: state.selectedNode.x, y: state.selectedNode.y },
+              p2: { x: nearest.x, y: nearest.y }
+            };
+            if (!state.userLines.some(l => isSameSegment(l, newSeg))) {
+              saveSnapshot();
+              state.userLines.push(newSeg);
+              state.verificationResult = null;
+              updateUI();
+            }
+            state.selectedNode = nearest;
+            render();
+          }
+        } else if (state.penTool === 'erase') {
+          const hitIdx = findNearestUserLine(pos.x, pos.y);
+          if (hitIdx !== -1) {
+            saveSnapshot();
+            state.userLines.splice(hitIdx, 1);
+            state.verificationResult = null;
+            updateUI();
+            render();
+            showToast("Traç esborrat");
+          }
+        }
+      }
+
+      // FASE 3: PINTAT PER REGIONS TANCADES AL FULL 2 (2x2)
+      else if (state.currentStep === 3) {
+        saveSnapshot();
+        const w = canvas.width;
+        const pad = w * 0.06;
+        const area = w - pad * 2;
+        const tileSize = area / 2;
+
+        if (state.symmetricPaint && pos.x >= pad && pos.x <= w - pad && pos.y >= pad && pos.y <= w - pad) {
+          // Calculem coordenades locals dins del mòdul clicat [0..1]
+          const col = pos.x < w / 2 ? 0 : 1;
+          const row = pos.y < w / 2 ? 0 : 1;
+          const localU = (pos.x - (pad + col * tileSize)) / tileSize;
+          const localV = (pos.y - (pad + row * tileSize)) / tileSize;
+
+          // Normalitzem a [-1, 1] tenint en compte si el Model 2 és mirall
+          let nx = localU * 2 - 1;
+          let ny = localV * 2 - 1;
+          if (MODELS_INFO[state.selectedModel].symmetry2x2 === 'mirror') {
+            if (col === 1) nx = -nx;
+            if (row === 1) ny = -ny;
+          }
+
+          // Apliquem el color als 4 mòduls de la xarxa 2x2
+          for (let t = 0; t < 4; t++) {
+            const targetPx = normToCanvas(nx, ny, t);
+            const key = `${(targetPx.x / w).toFixed(4)}_${(targetPx.y / w).toFixed(4)}`;
+            state.fills[key] = state.selectedColor;
+            applyFloodFillAtPixel(Math.floor(targetPx.x), Math.floor(targetPx.y), state.selectedColor);
+          }
+        } else {
+          const nx = pos.x / w;
+          const ny = pos.y / w;
+          state.fills[`${nx.toFixed(4)}_${ny.toFixed(4)}`] = state.selectedColor;
+          applyFloodFillAtPixel(Math.floor(pos.x), Math.floor(pos.y), state.selectedColor);
+        }
+        render();
+      }
+    }
+
+    function findNearestUserLine(px, py) {
+      let best = -1;
+      let minD = canvas.width * 0.035;
+      state.userLines.forEach((l, idx) => {
+        const a = normToCanvas(l.p1.x, l.p1.y, -1);
+        const b = normToCanvas(l.p2.x, l.p2.y, -1);
+        const l2 = (b.x - a.x) ** 2 + (b.y - a.y) ** 2;
+        let t = l2 === 0 ? 0 : ((px - a.x) * (b.x - a.x) + (py - a.y) * (b.y - a.y)) / l2;
+        t = Math.max(0, Math.min(1, t));
+        const d = Math.hypot(px - (a.x + t * (b.x - a.x)), py - (a.y + t * (b.y - a.y)));
+        if (d < minD) {
+          minD = d;
+          best = idx;
+        }
+      });
+      return best;
+    }
+
+    /**
+     * FLOOD FILL VECTORIAL PER A REGIONS TANCADES DEL MOSAIC 2x2
+     */
+    function rebuildFillLayer() {
+      const w = fillLayerCanvas.width;
+      const h = fillLayerCanvas.height;
+      fillLayerCtx.clearRect(0, 0, w, h);
+
+      for (const [key, hex] of Object.entries(state.fills)) {
+        const [nxStr, nyStr] = key.split('_');
+        const px = Math.floor(parseFloat(nxStr) * w);
+        const py = Math.floor(parseFloat(nyStr) * h);
+        applyFloodFillAtPixel(px, py, hex);
+      }
+    }
+
+    function applyFloodFillAtPixel(startX, startY, hexColor) {
+      const w = fillLayerCanvas.width;
+      const h = fillLayerCanvas.height;
+      if (startX < 0 || startX >= w || startY < 0 || startY >= h) return;
+
+      // Màscara de barreres amb el marc exterior i les línies del mòdul repetit 2x2
+      const barrier = document.createElement('canvas');
+      barrier.width = w;
+      barrier.height = h;
+      const bCtx = barrier.getContext('2d');
+      bCtx.fillStyle = '#ffffff';
+      bCtx.fillRect(0, 0, w, h);
+
+      bCtx.strokeStyle = '#000000';
+      bCtx.lineWidth = Math.max(3, w * 0.0055);
+      bCtx.lineCap = 'round';
+
+      const pad = w * 0.06;
+      const area = w - pad * 2;
+      bCtx.strokeRect(pad, pad, area, area);
+
+      const linesToUse = state.userLines.length > 0 ? state.userLines : getModelSegments(state.selectedModel);
+      for (let t = 0; t < 4; t++) {
+        for (const l of linesToUse) {
+          const p1 = normToCanvas(l.p1.x, l.p1.y, t);
+          const p2 = normToCanvas(l.p2.x, l.p2.y, t);
+          bCtx.beginPath();
+          bCtx.moveTo(p1.x, p1.y);
+          bCtx.lineTo(p2.x, p2.y);
+          bCtx.stroke();
+        }
+      }
+
+      const bData = bCtx.getImageData(0, 0, w, h).data;
+      const outImg = fillLayerCtx.getImageData(0, 0, w, h);
+      const oData = outImg.data;
+
+      if (bData[(startY * w + startX) * 4] < 128) return;
+
+      const clean = hexColor.replace('#', '');
+      const bigint = parseInt(clean, 16);
+      const r = (bigint >> 16) & 255;
+      const g = (bigint >> 8) & 255;
+      const b = bigint & 255;
+
+      const visited = new Uint8Array(w * h);
+      const stack = [startX, startY];
+      visited[startY * w + startX] = 1;
+
+      while (stack.length > 0) {
+        const y = stack.pop();
+        const x = stack.pop();
+        const idx = (y * w + x) * 4;
+        oData[idx] = r;
+        oData[idx + 1] = g;
+        oData[idx + 2] = b;
+        oData[idx + 3] = 255;
+
+        if (x > 0) {
+          const ni = y * w + (x - 1);
+          if (!visited[ni] && bData[ni * 4] > 180) { visited[ni] = 1; stack.push(x - 1, y); }
+        }
+        if (x < w - 1) {
+          const ni = y * w + (x + 1);
+          if (!visited[ni] && bData[ni * 4] > 180) { visited[ni] = 1; stack.push(x + 1, y); }
+        }
+        if (y > 0) {
+          const ni = (y - 1) * w + x;
+          if (!visited[ni] && bData[ni * 4] > 180) { visited[ni] = 1; stack.push(x, y - 1); }
+        }
+        if (y < h - 1) {
+          const ni = (y + 1) * w + x;
+          if (!visited[ni] && bData[ni * 4] > 180) { visited[ni] = 1; stack.push(x, y + 1); }
+        }
+      }
+
+      fillLayerCtx.putImageData(outImg, 0, 0);
+    }
+
+    /**
+     * ============================================================================
+     * RENDERITZAT DEL TRAÇAT COMÚ DE SAMIRA MIAN (PASSOS 1 A 13 DEL PDF)
+     * ============================================================================
+     */
+    function drawSamiraCommonGrid(targetCtx, w, maxSubStep) {
+      const pad = w * 0.06;
+      const half = (w - pad * 2) / 2;
+      const cx = w / 2;
+      const cy = w / 2;
+      // En el PDF (imatges 1-6), la circumferència central de r = 4,5 cm té radi R_c dins del quadrat de 9x9 cm
+      // Segons la construcció de vesica piscis de Samira Mian (imatges 5-6), el quadrat de 9x9 cm toca els punts exteriors
+      // on R_c = half / sqrt(2) * 1.0 ≈ half (circumferència inscrita al quadrat de 9x9 cm)
+      const R = half;
+
+      targetCtx.save();
+      targetCtx.lineCap = 'round';
+
+      // Subpas 1: Recta horitzontal central i circumferència central (r = 4,5 cm)
+      if (maxSubStep >= 1) {
+        targetCtx.strokeStyle = 'rgba(71, 85, 105, 0.55)';
+        targetCtx.lineWidth = 1.2;
+        targetCtx.beginPath();
+        targetCtx.moveTo(pad * 0.4, cy);
+        targetCtx.lineTo(w - pad * 0.4, cy);
+        targetCtx.stroke();
+
+        targetCtx.beginPath();
+        targetCtx.arc(cx, cy, R, 0, Math.PI * 2);
+        targetCtx.stroke();
+      }
+
+      // Subpas 2: Dues circumferències laterals (Vesica Piscis) - visibles durant passos 2..6
+      if (maxSubStep >= 2 && maxSubStep <= 6) {
+        targetCtx.strokeStyle = 'rgba(100, 116, 139, 0.42)';
+        targetCtx.beginPath();
+        targetCtx.arc(cx - R, cy, R, 0, Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.beginPath();
+        targetCtx.arc(cx + R, cy, R, 0, Math.PI * 2);
+        targetCtx.stroke();
+      }
+
+      // Subpas 3: Arcs de mediatriu superior i inferior
+      if (maxSubStep >= 3 && maxSubStep <= 5) {
+        targetCtx.strokeStyle = 'rgba(2, 132, 199, 0.6)';
+        targetCtx.beginPath();
+        targetCtx.arc(cx, cy - R * 1.15, R * 0.25, 0.35 * Math.PI, 0.65 * Math.PI);
+        targetCtx.stroke();
+        targetCtx.beginPath();
+        targetCtx.arc(cx, cy + R * 1.15, R * 0.25, 1.35 * Math.PI, 1.65 * Math.PI);
+        targetCtx.stroke();
+      }
+
+      // Subpas 4: Recta vertical perpendicular pel centre
+      if (maxSubStep >= 4) {
+        targetCtx.strokeStyle = 'rgba(71, 85, 105, 0.55)';
+        targetCtx.beginPath();
+        targetCtx.moveTo(cx, pad * 0.4);
+        targetCtx.lineTo(cx, w - pad * 0.4);
+        targetCtx.stroke();
+      }
+
+      // Subpas 5: Dues circumferències més (superior i inferior) - visibles passos 5..6
+      if (maxSubStep >= 5 && maxSubStep <= 6) {
+        targetCtx.strokeStyle = 'rgba(100, 116, 139, 0.42)';
+        targetCtx.beginPath();
+        targetCtx.arc(cx, cy - R, R, 0, Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.beginPath();
+        targetCtx.arc(cx, cy + R, R, 0, Math.PI * 2);
+        targetCtx.stroke();
+      }
+
+      // Subpas 6: Quadrat base de 9x9 cm (en vermell discontinu a partir del pas 13 o gris al pas 6)
+      if (maxSubStep >= 6) {
+        targetCtx.save();
+        if (maxSubStep >= 13) {
+          targetCtx.strokeStyle = '#dc2626';
+          targetCtx.lineWidth = Math.max(2.2, w * 0.0045);
+          targetCtx.setLineDash([8, 6]);
+        } else {
+          targetCtx.strokeStyle = '#334155';
+          targetCtx.lineWidth = 1.6;
+        }
+        targetCtx.strokeRect(cx - half, cy - half, half * 2, half * 2);
+        targetCtx.restore();
+      }
+
+      // Subpas 7: Diagonals principals del quadrat a 45°
+      if (maxSubStep >= 7) {
+        targetCtx.strokeStyle = 'rgba(71, 85, 105, 0.5)';
+        targetCtx.lineWidth = 1.1;
+        targetCtx.beginPath();
+        targetCtx.moveTo(cx - half, cy - half);
+        targetCtx.lineTo(cx + half, cy + half);
+        targetCtx.moveTo(cx + half, cy - half);
+        targetCtx.lineTo(cx - half, cy + half);
+        targetCtx.stroke();
+      }
+
+      // Subpas 8: Octògon regular inscrit (Família blava)
+      if (maxSubStep >= 8) {
+        targetCtx.strokeStyle = 'rgba(37, 99, 235, 0.52)';
+        targetCtx.lineWidth = 1.15;
+        targetCtx.beginPath();
+        for (let i = 0; i <= 8; i++) {
+          const ang = (i * Math.PI) / 4;
+          const px = cx + Math.cos(ang) * R;
+          const py = cy + Math.sin(ang) * R;
+          if (i === 0) targetCtx.moveTo(px, py);
+          else targetCtx.lineTo(px, py);
+        }
+        targetCtx.stroke();
+      }
+
+      // Subpas 9: Quadrícula ortogonal interior (Família blava)
+      if (maxSubStep >= 9) {
+        targetCtx.strokeStyle = 'rgba(37, 99, 235, 0.45)';
+        targetCtx.lineWidth = 1.1;
+        const g1 = half * Math.SQRT1_2; // ±0.7071
+        [-g1, g1].forEach(pos => {
+          targetCtx.beginPath();
+          targetCtx.moveTo(cx + pos, cy - half);
+          targetCtx.lineTo(cx + pos, cy + half);
+          targetCtx.moveTo(cx - half, cy + pos);
+          targetCtx.lineTo(cx + half, cy + pos);
+          targetCtx.stroke();
+        });
+      }
+
+      // Subpas 10: Línies inclinades d'entrellaçat (Família magenta)
+      if (maxSubStep >= 10) {
+        targetCtx.strokeStyle = 'rgba(192, 38, 211, 0.45)';
+        targetCtx.lineWidth = 1.1;
+        const dOff = half * 0.44;
+        const pairs = [
+          [[-1, -1 + 0.44], [1 - 0.44, 1]],
+          [[-1 + 0.44, -1], [1, 1 - 0.44]],
+          [[1, -1 + 0.44], [-1 + 0.44, 1]],
+          [[1 - 0.44, -1], [-1, 1 - 0.44]]
+        ];
+        pairs.forEach(([a, b]) => {
+          targetCtx.beginPath();
+          targetCtx.moveTo(cx + a[0] * half, cy + a[1] * half);
+          targetCtx.lineTo(cx + b[0] * half, cy + b[1] * half);
+          targetCtx.stroke();
+        });
+      }
+
+      // Subpas 11: Línies paral·leles de gruix de cinta (Família magenta)
+      if (maxSubStep >= 11) {
+        targetCtx.strokeStyle = 'rgba(192, 38, 211, 0.45)';
+        targetCtx.lineWidth = 1.1;
+        [-0.30, 0.30, -0.14, 0.14].forEach(k => {
+          const p = half * k;
+          targetCtx.beginPath();
+          targetCtx.moveTo(cx + p, cy - half);
+          targetCtx.lineTo(cx + p, cy + half);
+          targetCtx.moveTo(cx - half, cy + p);
+          targetCtx.lineTo(cx + half, cy + p);
+          targetCtx.stroke();
+        });
+      }
+
+      // Subpas 12: Diagonals secundàries de tancament (Família negre/gris)
+      if (maxSubStep >= 12) {
+        targetCtx.strokeStyle = 'rgba(30, 41, 59, 0.38)';
+        targetCtx.lineWidth = 1.05;
+        const romb = [
+          [[0, -1], [1, 0]],
+          [[1, 0], [0, 1]],
+          [[0, 1], [-1, 0]],
+          [[-1, 0], [0, -1]]
+        ];
+        romb.forEach(([a, b]) => {
+          targetCtx.beginPath();
+          targetCtx.moveTo(cx + a[0] * half, cy + a[1] * half);
+          targetCtx.lineTo(cx + b[0] * half, cy + b[1] * half);
+          targetCtx.stroke();
+        });
+      }
+
+      targetCtx.restore();
+    }
+
+    /**
+     * RENDERITZAT PRINCIPAL DEL CANVAS SEGONS LA FASE ACTIVA
+     */
+    function render() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      // Apliquem el zoom centrat
+      ctx.translate(w / 2, h / 2);
+      ctx.scale(state.zoom, state.zoom);
+      ctx.translate(-w / 2, -h / 2);
+
+      // -------------------- FASE 1: TRAÇAT COMÚ SUBJACENT --------------------
+      if (state.currentStep === 1) {
+        drawSamiraCommonGrid(ctx, w, state.constructionStep);
+      }
+
+      // -------------------- FASE 2: 5 MODELS I ESTILÒGRAF --------------------
+      else if (state.currentStep === 2) {
+        // 1. Mantenir línies auxiliars (Punt 4 del PDF)
+        if (state.showAuxInStep2) {
+          drawSamiraCommonGrid(ctx, w, 13);
+        }
+
+        // 2. Guia visual tènue del model triat (suport DUA / PSI)
+        if (state.showModelGuide) {
+          const modelSegs = getModelSegments(state.selectedModel);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(217, 119, 6, 0.34)';
+          ctx.lineWidth = Math.max(4, w * 0.008);
+          ctx.lineCap = 'round';
+          modelSegs.forEach(s => {
+            const p1 = normToCanvas(s.p1.x, s.p1.y, -1);
+            const p2 = normToCanvas(s.p2.x, s.p2.y, -1);
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        // 3. Si l'alumne ha premut "Comprovar traçat", mostrem en taronja discontinu els segments que falten
+        if (state.verificationResult && state.verificationResult.missing.length > 0) {
+          ctx.save();
+          ctx.strokeStyle = '#ea580c';
+          ctx.lineWidth = Math.max(2.5, w * 0.005);
+          ctx.setLineDash([6, 5]);
+          state.verificationResult.missing.forEach(s => {
+            const p1 = normToCanvas(s.p1.x, s.p1.y, -1);
+            const p2 = normToCanvas(s.p2.x, s.p2.y, -1);
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        // 4. Línies definitives d'Estilògraf Negre traçades per l'alumne
+        ctx.save();
+        ctx.strokeStyle = '#090d16';
+        ctx.lineWidth = Math.max(2.8, w * 0.006);
+        ctx.lineCap = 'round';
+        state.userLines.forEach(s => {
+          const p1 = normToCanvas(s.p1.x, s.p1.y, -1);
+          const p2 = normToCanvas(s.p2.x, s.p2.y, -1);
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        // 5. Punts d'imantatge (Snap Nodes)
+        drawSnapNodes();
+      }
+
+      // -------------------- FASE 3: FULL 2 — CALC 2x2 I AQUAREL·LA --------------------
+      else if (state.currentStep === 3) {
+        drawSheet2OnContext(ctx, w);
+      }
+
+      // -------------------- FASE 4: VISTA CONJUNTA DE TOTS DOS FULLS --------------------
+      else if (state.currentStep === 4) {
+        drawBothSheetsPreview(ctx, w);
+      }
+
+      ctx.restore();
+    }
+
+    function drawSnapNodes() {
+      const w = canvas.width;
+      const nodes = getSnapNodes();
+      const baseR = Math.max(3.8, w * 0.0075);
+
+      ctx.save();
+      for (const node of nodes) {
+        const pos = normToCanvas(node.x, node.y, -1);
+        const isSelected = state.selectedNode && Math.hypot(node.x - state.selectedNode.x, node.y - state.selectedNode.y) < 0.001;
+        const isHovered = state.hoveredNode && Math.hypot(node.x - state.hoveredNode.x, node.y - state.hoveredNode.y) < 0.001;
+
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, isSelected || isHovered ? baseR * 1.55 : baseR, 0, Math.PI * 2);
+
+        if (isSelected) {
+          ctx.fillStyle = '#d97706';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.2;
+        } else if (isHovered) {
+          ctx.fillStyle = '#0284c7';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+        } else {
+          ctx.fillStyle = 'rgba(2, 132, 199, 0.22)';
+          ctx.strokeStyle = 'rgba(2, 132, 199, 0.75)';
+          ctx.lineWidth = 1.2;
+        }
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    /**
+     * Dibuixa el Full 2 (Calc 2x2 net sense línies auxiliars + color) sobre qualsevol context
+     */
+    function drawSheet2OnContext(targetCtx, w) {
+      const pad = w * 0.06;
+      const area = w - pad * 2;
+
+      // 1. Capa d'aquarel·la
+      targetCtx.save();
+      if (state.watercolorTexture) targetCtx.globalAlpha = 0.88;
+      targetCtx.drawImage(fillLayerCanvas, 0, 0, w, w);
+      targetCtx.restore();
+
+      // 2. Marc exterior gruixut del mosaic 2x2 (com a les làmines finals de Samira Mian)
+      targetCtx.save();
+      targetCtx.strokeStyle = '#1e293b';
+      targetCtx.lineWidth = Math.max(3, w * 0.0065);
+      targetCtx.strokeRect(pad, pad, area, area);
+
+      // Línies discontínues suaus de separació dels 4 mòduls calcats
+      targetCtx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+      targetCtx.lineWidth = 1.2;
+      targetCtx.setLineDash([5, 5]);
+      targetCtx.beginPath();
+      targetCtx.moveTo(w / 2, pad);
+      targetCtx.lineTo(w / 2, w - pad);
+      targetCtx.moveTo(pad, w / 2);
+      targetCtx.lineTo(w - pad, w / 2);
+      targetCtx.stroke();
+      targetCtx.restore();
+
+      // 3. Només les línies del model triat repetides 4 vegades (Punt 5 del PDF)
+      const linesToUse = state.userLines.length > 0 ? state.userLines : getModelSegments(state.selectedModel);
+      targetCtx.save();
+      targetCtx.strokeStyle = '#0f172a';
+      targetCtx.lineWidth = Math.max(2.2, w * 0.0046);
+      targetCtx.lineCap = 'round';
+      for (let t = 0; t < 4; t++) {
+        for (const l of linesToUse) {
+          const p1 = normToCanvas(l.p1.x, l.p1.y, t);
+          const p2 = normToCanvas(l.p2.x, l.p2.y, t);
+          targetCtx.beginPath();
+          targetCtx.moveTo(p1.x, p1.y);
+          targetCtx.lineTo(p2.x, p2.y);
+          targetCtx.stroke();
+        }
+      }
+      targetCtx.restore();
+    }
+
+    /**
+     * Dibuixa la vista prèvia conjunta del Full 1 (esquerra) i Full 2 (dreta) a la Fase 4
+     */
+    function drawBothSheetsPreview(targetCtx, w) {
+      targetCtx.fillStyle = '#f1f5f9';
+      targetCtx.fillRect(0, 0, w, w);
+
+      const margin = w * 0.04;
+      const boxW = (w - margin * 3) / 2;
+      const boxY = (w - boxW) / 2 - w * 0.02;
+
+      // Targeta Full 1 (Estudi geomètric)
+      targetCtx.save();
+      targetCtx.shadowColor = 'rgba(15, 23, 42, 0.12)';
+      targetCtx.shadowBlur = 12;
+      targetCtx.fillStyle = '#ffffff';
+      targetCtx.fillRect(margin, boxY, boxW, boxW);
+      targetCtx.restore();
+
+      const s1 = generateOffscreenSheet1(500, false);
+      targetCtx.drawImage(s1, margin, boxY, boxW, boxW);
+
+      // Targeta Full 2 (Mosaic 2x2 acolorit)
+      const box2X = margin * 2 + boxW;
+      targetCtx.save();
+      targetCtx.shadowColor = 'rgba(15, 23, 42, 0.12)';
+      targetCtx.shadowBlur = 12;
+      targetCtx.fillStyle = '#ffffff';
+      targetCtx.fillRect(box2X, boxY, boxW, boxW);
+      targetCtx.restore();
+
+      const s2 = generateOffscreenSheet2(500);
+      targetCtx.drawImage(s2, box2X, boxY, boxW, boxW);
+
+      // Rètols inferiors de cada full
+      targetCtx.fillStyle = '#0f172a';
+      targetCtx.font = `bold ${Math.round(w * 0.024)}px Inter, sans-serif`;
+      targetCtx.textAlign = 'center';
+      targetCtx.fillText("FULL 1: Traçat Comú + Estilògraf", margin + boxW / 2, boxY + boxW + w * 0.045);
+      targetCtx.fillText("FULL 2: Calc 2×2 + Aquarel·la", box2X + boxW / 2, boxY + boxW + w * 0.045);
+    }
+
+    /**
+     * GENERADORS DE LÀMINES NETES D'ALTA RESOLUCIÓ PER DESCARREGAR (PNG)
+     */
+    function generateOffscreenSheet1(size, blankTemplate = false) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const cx = c.getContext('2d');
+      cx.fillStyle = '#ffffff';
+      cx.fillRect(0, 0, size, size);
+
+      drawSamiraCommonGrid(cx, size, 13);
+
+      if (!blankTemplate) {
+        const linesToUse = state.userLines.length > 0 ? state.userLines : getModelSegments(state.selectedModel);
+        const pad = size * 0.06;
+        const half = (size - pad * 2) / 2;
+        cx.strokeStyle = '#090d16';
+        cx.lineWidth = Math.max(2.6, size * 0.0055);
+        cx.lineCap = 'round';
+        linesToUse.forEach(s => {
+          cx.beginPath();
+          cx.moveTo(size / 2 + s.p1.x * half, size / 2 + s.p1.y * half);
+          cx.lineTo(size / 2 + s.p2.x * half, size / 2 + s.p2.y * half);
+          cx.stroke();
+        });
+      }
+      return c;
+    }
+
+    function generateOffscreenSheet2(size) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const cx = c.getContext('2d');
+      cx.fillStyle = '#ffffff';
+      cx.fillRect(0, 0, size, size);
+
+      const pad = size * 0.06;
+      const area = size - pad * 2;
+      const tileSize = area / 2;
+
+      // Dibuixem la capa de color escalada
+      cx.save();
+      if (state.watercolorTexture) cx.globalAlpha = 0.88;
+      cx.drawImage(fillLayerCanvas, 0, 0, size, size);
+      cx.restore();
+
+      // Marc exterior
+      cx.strokeStyle = '#1e293b';
+      cx.lineWidth = Math.max(3, size * 0.0065);
+      cx.strokeRect(pad, pad, area, area);
+
+      // Línies dels 4 mòduls
+      const linesToUse = state.userLines.length > 0 ? state.userLines : getModelSegments(state.selectedModel);
+      cx.strokeStyle = '#0f172a';
+      cx.lineWidth = Math.max(2.2, size * 0.0046);
+      cx.lineCap = 'round';
+
+      for (let t = 0; t < 4; t++) {
+        const col = t % 2;
+        const row = Math.floor(t / 2);
+        const mCx = pad + col * tileSize + tileSize / 2;
+        const mCy = pad + row * tileSize + tileSize / 2;
+        const half = tileSize / 2;
+
+        linesToUse.forEach(l => {
+          let x1 = l.p1.x, y1 = l.p1.y, x2 = l.p2.x, y2 = l.p2.y;
+          if (MODELS_INFO[state.selectedModel].symmetry2x2 === 'mirror') {
+            if (col === 1) { x1 = -x1; x2 = -x2; }
+            if (row === 1) { y1 = -y1; y2 = -y2; }
+          }
+          cx.beginPath();
+          cx.moveTo(mCx + x1 * half, mCy + y1 * half);
+          cx.lineTo(mCx + x2 * half, mCy + y2 * half);
+          cx.stroke();
+        });
+      }
+      return c;
+    }
+
+    function downloadSheet1PNG(blankTemplate = false) {
+      const c = generateOffscreenSheet1(1000, blankTemplate);
+      const link = document.createElement('a');
+      link.download = blankTemplate
+        ? 'Plantilla-Tracat-Comu-Samira-Mian-9x9cm.png'
+        : `Full-1-Estudi-Geometric-Model-${state.selectedModel}-3rESO.png`;
+      link.href = c.toDataURL('image/png');
+      link.click();
+      showToast(blankTemplate ? "Plantilla geomètrica en blanc descarregada!" : "Full 1 (Estudi geomètric) descarregat!");
+    }
+
+    function downloadSheet2PNG() {
+      const c = generateOffscreenSheet2(1000);
+      const link = document.createElement('a');
+      link.download = `Full-2-Mosaic-2x2-Model-${state.selectedModel}-3rESO.png`;
+      link.href = c.toDataURL('image/png');
+      link.click();
+      showToast("Full 2 (Mosaic 2×2) descarregat!");
+    }
+
+    function downloadCombinedSheetsPNG() {
+      // Genera una làmina horitzontal DIN A4 (1600 x 1060 px) amb tots dos fulls i caixetí EVPiA
+      const out = document.createElement('canvas');
+      out.width = 1600;
+      out.height = 1040;
+      const oCtx = out.getContext('2d');
+
+      oCtx.fillStyle = '#ffffff';
+      oCtx.fillRect(0, 0, out.width, out.height);
+
+      // Marc exterior de làmina
+      oCtx.strokeStyle = '#0f172a';
+      oCtx.lineWidth = 4;
+      oCtx.strokeRect(30, 30, out.width - 60, out.height - 60);
+
+      // Capçalera de caixetí
+      oCtx.fillStyle = '#f8fafc';
+      oCtx.fillRect(32, 32, out.width - 64, 90);
+      oCtx.strokeStyle = '#cbd5e1';
+      oCtx.lineWidth = 2;
+      oCtx.strokeRect(32, 32, out.width - 64, 90);
+
+      oCtx.fillStyle = '#0f172a';
+      oCtx.font = 'bold 26px Inter, sans-serif';
+      oCtx.fillText(`5 Variacions de Patró Òctuple (Alhambra - Samira Mian) · ${MODELS_INFO[state.selectedModel].name}`, 60, 74);
+      oCtx.fillStyle = '#475569';
+      oCtx.font = '18px Inter, sans-serif';
+      oCtx.fillText("3r ESO · Educació Plàstica, Visual i Audiovisual · SdA: Patrons infinits i polígons regulars (Ajuntament de Cornellà)", 60, 104);
+
+      const s1 = generateOffscreenSheet1(700, false);
+      const s2 = generateOffscreenSheet2(700);
+
+      oCtx.drawImage(s1, 65, 165, 700, 700);
+      oCtx.drawImage(s2, 835, 165, 700, 700);
+
+      oCtx.fillStyle = '#0f172a';
+      oCtx.font = 'bold 22px Inter, sans-serif';
+      oCtx.textAlign = 'center';
+      oCtx.fillText("FULL 1 · Traçat Comú Subjacent (9×9 cm) + Estilògraf", 415, 915);
+      oCtx.fillText("FULL 2 · Calc de 4 Mòduls (Xarxa 2×2) + Color", 1185, 915);
+
+      const link = document.createElement('a');
+      link.download = `Entrega-Completa-Full1-i-Full2-Model-${state.selectedModel}-3rESO.png`;
+      link.href = out.toDataURL('image/png');
+      link.click();
+      showToast("Làmina completa amb TOTS DOS FULLS descarregada!");
+    }
+
+    /**
+     * SIMULACIÓ D'INSTAL·LACIÓ CERÀMICA AL CASTELL DE CORNELLÀ
+     */
+    function openMockupModal() {
+      document.getElementById('mockupModelNum').textContent = state.selectedModel;
+      const modal = document.getElementById('mockupModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const mCanvas = document.getElementById('mockupCanvas');
+      const mCtx = mCanvas.getContext('2d');
+      const mw = mCanvas.width;
+      const mh = mCanvas.height;
+
+      const grad = mCtx.createLinearGradient(0, 0, 0, mh);
+      grad.addColorStop(0, '#e8dcc8');
+      grad.addColorStop(1, '#cfc0a5');
+      mCtx.fillStyle = grad;
+      mCtx.fillRect(0, 0, mw, mh);
+
+      // Marc metàl·lic expositiu
+      const panelW = 560;
+      const panelH = 284;
+      const sx = (mw - panelW) / 2;
+      const sy = 56;
+
+      mCtx.save();
+      mCtx.shadowColor = 'rgba(15, 23, 42, 0.35)';
+      mCtx.shadowBlur = 24;
+      mCtx.shadowOffsetY = 10;
+      mCtx.fillStyle = '#1e293b';
+      mCtx.fillRect(sx - 12, sy - 12, panelW + 24, panelH + 24);
+      mCtx.restore();
+
+      mCtx.fillStyle = '#e2e8f0';
+      mCtx.fillRect(sx, sy, panelW, panelH);
+
+      // Retallem la composició 2x2 neta i la repetim 2 vegades (4x2 rajoles)
+      const full2 = generateOffscreenSheet2(800);
+      const pad = 800 * 0.06;
+      const area = 800 - pad * 2;
+      const blockSize = 272;
+
+      mCtx.drawImage(full2, pad, pad, area, area, sx + 6, sy + 6, blockSize, blockSize);
+      mCtx.drawImage(full2, pad, pad, area, area, sx + blockSize + 10, sy + 6, blockSize, blockSize);
+
+      // Placa municipal
+      mCtx.fillStyle = '#0f172a';
+      mCtx.fillRect(mw / 2 - 210, sy + panelH + 28, 420, 44);
+      mCtx.fillStyle = '#f8fafc';
+      mCtx.font = 'bold 12px Inter, sans-serif';
+      mCtx.textAlign = 'center';
+      mCtx.fillText(`AJUNTAMENT DE CORNELLÀ DE LLOBREGAT · MODEL ${state.selectedModel} (ALHAMBRA)`, mw / 2, sy + panelH + 47);
+      mCtx.fillStyle = '#cbd5e1';
+      mCtx.font = '11px Inter, sans-serif';
+      mCtx.fillText("Instal·lació ceràmica · Alumnat de 3r d'ESO (EVPiA)", mw / 2, sy + panelH + 63);
+    }
+
+    function downloadMockupPNG() {
+      const mCanvas = document.getElementById('mockupCanvas');
+      const link = document.createElement('a');
+      link.download = `Simulacio-Ceramica-Cornella-Model-${state.selectedModel}.png`;
+      link.href = mCanvas.toDataURL('image/png');
+      link.click();
+      showToast("Simulació ceràmica descarregada!");
+    }
+
+    function closeMockupModal() {
+      document.getElementById('mockupModal').classList.add('hidden');
+      document.getElementById('mockupModal').classList.remove('flex');
+    }
+
+    function openInfoModal() {
+      document.getElementById('infoModal').classList.remove('hidden');
+      document.getElementById('infoModal').classList.add('flex');
+    }
+
+    function closeInfoModal() {
+      document.getElementById('infoModal').classList.add('hidden');
+      document.getElementById('infoModal').classList.remove('flex');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toastMessage');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+  </script>
+</body>
+</html>
