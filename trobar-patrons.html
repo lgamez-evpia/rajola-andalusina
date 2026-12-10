@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exercici 07b · Trobar patrons (3r ESO - EVPiA)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-light: #ccfbf1;
+      --accent: #d97706;
+      --border: #cbd5e1;
+      --grid-line: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.45; }
+    header {
+      background: #0f172a; color: #fff; padding: 1rem 1.5rem;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;
+    }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    header p { margin: 0.2rem 0 0; font-size: 0.85rem; color: #cbd5e1; }
+    .badge {
+      background: var(--primary); color: #fff; padding: 0.35rem 0.75rem;
+      border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+    }
+    .container { max-width: 1200px; margin: 1.25rem auto; padding: 0 1rem; }
+    .toolbar {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 1rem; margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: 0.75rem;
+      align-items: center; justify-content: space-between;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+    button, select, input[type="text"], input[type="date"] {
+      border: 1px solid var(--border); background: #fff; color: var(--ink);
+      padding: 0.45rem 0.8rem; border-radius: 8px; font-size: 0.88rem; cursor: pointer;
+    }
+    button:hover { background: #f1f5f9; }
+    button.active { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; }
+    button.psi-active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+    .sheet-header {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 0.85rem 1rem; margin-bottom: 1rem; display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.75rem;
+    }
+    .field { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.8rem; color: var(--muted); }
+    .field input { cursor: text; }
+    .instructions {
+      background: #ecfdf5; border-left: 4px solid var(--primary); padding: 0.75rem 1rem;
+      border-radius: 8px; margin-bottom: 1rem; font-size: 0.92rem;
+    }
+    .psi-banner {
+      display: none; background: #fffbeb; border-left: 4px solid var(--accent);
+      padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem;
+    }
+    .psi-banner.visible { display: block; }
+    .workspace {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem;
+    }
+    @media (max-width: 820px) { .workspace { grid-template-columns: 1fr; } }
+    .panel { display: flex; flex-direction: column; align-items: center; }
+    .panel h3 { margin: 0 0 0.6rem; font-size: 0.95rem; color: var(--muted); }
+    canvas {
+      border: 2px solid #334155; background: #fff; border-radius: 4px;
+      max-width: 100%; height: auto; touch-action: none;
+    }
+    .palette-bar {
+      margin-top: 1rem; background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 0.9rem 1rem; display: flex; flex-wrap: wrap;
+      gap: 1rem; align-items: center; justify-content: space-between;
+    }
+    .swatches { display: flex; gap: 0.45rem; align-items: center; flex-wrap: wrap; }
+    .swatch {
+      width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff;
+      box-shadow: 0 0 0 1px #94a3b8; cursor: pointer;
+    }
+    .swatch.selected { box-shadow: 0 0 0 3px #0f172a; transform: scale(1.1); }
+    .order-log { font-size: 0.85rem; color: var(--muted); }
+    .order-chip {
+      display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.5rem;
+      background: #f1f5f9; border-radius: 999px; margin-right: 0.3rem; font-weight: 600; color: var(--ink);
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Exercici 07b · Trobar patrons (Art geomètric andalusí)</h1>
+    <p>3r ESO · Educació Plàstica, Visual i Audiovisual · DUA i Suport Inclusiu</p>
+  </div>
+  <span class="badge">Eina Interactiva Editable</span>
+</header>
+
+<div class="container">
+  <!-- Caixetí de làmina -->
+  <div class="sheet-header">
+    <div class="field">
+      <label for="inp-nom">Cognoms, Nom (opcional)</label>
+      <input id="inp-nom" type="text" placeholder="Ex: Garcia Puig, Laia" />
+    </div>
+    <div class="field">
+      <label for="inp-titol">Títol de la làmina</label>
+      <input id="inp-titol" type="text" value="Exercici 07b: Trobar patrons" />
+    </div>
+    <div class="field">
+      <label for="inp-data">Data</label>
+      <input id="inp-data" type="date" />
+    </div>
+    <div class="field">
+      <label for="btn-psi">Suport (només si cal)</label>
+      <button id="btn-psi" type="button">♿ Mode Suport PSI</button>
+    </div>
+  </div>
+
+  <!-- Enunciat original de l'activitat -->
+  <div class="instructions">
+    <strong>Enunciat:</strong> Observa els patrons de la columna de l'esquerra i reprodueix-los a les graelles de la columna dreta repassant amb retolador només les línies que en formen part. Acoloreix els dissenys seguint un ordre al vostre criteri.
+  </div>
+
+  <!-- Guia de suport PSI / TDAH -->
+  <div id="psi-banner" class="psi-banner">
+    <strong>Mode Suport PSI / TDAH activat:</strong>
+    1) Fes clic o arrossega sobre els trams de la graella dreta per repassar amb retolador.
+    2) Prem <em>«Pre-traçar bastida (35%)»</em> si necessites un punt de partida visual.
+    3) Quan hagis repassat les línies, tria el <em>«Cubell»</em> i un color, i clica dins d'una zona tancada per pintar-la.
+  </div>
+
+  <!-- Barra de controls -->
+  <div class="toolbar">
+    <div class="btn-group" id="pattern-selector">
+      <strong>Patró:</strong>
+      <button class="active" data-pat="1">1 · Model 1</button>
+      <button data-pat="2">2 · Model 2</button>
+      <button data-pat="3">3 · Model 3</button>
+      <button data-pat="4">4 · Ampliació (lliure)</button>
+    </div>
+
+    <div class="btn-group">
+      <strong>Eina:</strong>
+      <button id="tool-pen" class="active">🖊️ Retolador negre</button>
+      <button id="tool-fill">🪣 Cubell (acolorir zones)</button>
+      <label style="display:inline-flex;align-items:center;gap:0.3rem;font-size:0.85rem;cursor:pointer;">
+        <input id="chk-sym" type="checkbox" /> Simetria octogonal
+      </label>
+      <button id="btn-undo">↩️ Desfer</button>
+      <button id="btn-clear">🗑️ Netejar</button>
+    </div>
+
+    <div class="btn-group">
+      <button id="btn-scaffold" style="display:none;">✨ Pre-traçar bastida (35%)</button>
+      <button id="btn-check">✔️ Comprovar traçat</button>
+      <button id="btn-export">📄 Descarregar PDF (4 patrons)</button>
+    </div>
+  </div>
+
+  <!-- Àrea de treball en dues columnes -->
+  <div class="workspace">
+    <div class="panel">
+      <h3 id="h-ref">1. Patró de referència (Observa)</h3>
+      <canvas id="canvas-ref" width="440" height="440"></canvas>
+    </div>
+    <div class="panel">
+      <h3 id="h-work">2. Graella de reproducció (Repassa i acoloreix)</h3>
+      <canvas id="canvas-work" width="440" height="440"></canvas>
+    </div>
+  </div>
+
+  <!-- Paleta i registre d'ordre cromàtic -->
+  <div class="palette-bar">
+    <div class="swatches" id="swatches">
+      <strong>Colors (aquarel·la):</strong>
+    </div>
+    <div class="order-log" id="order-log">
+      <strong>Ordre cromàtic seguit:</strong> Encara no s'ha aplicat cap color.
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   BLOC 1: CONFIGURACIÓ GENERAL I PALETA DE COLORS
+   ============================================================================ */
+const COLORS = [
+  { name: "Blau cobalt", hex: "#2563eb" },
+  { name: "Verd maragda", hex: "#059669" },
+  { name: "Ocre daurat", hex: "#d97706" },
+  { name: "Terracota", hex: "#dc2626" },
+  { name: "Violeta", hex: "#7c3aed" },
+  { name: "Turquesa", hex: "#0891b2" },
+  { name: "Blanc paper", hex: "#ffffff" }
+];
+
+let state = {
+  currentPattern: 1,
+  tool: "pen", // "pen" o "fill"
+  selectedColor: COLORS[0],
+  psiMode: false,
+  showCheck: false,
+  // Estat per a cada patró (1..4)
+  userData: {
+    1: { drawnSegments: new Set(), fills: [], colorOrder: [] },
+    2: { drawnSegments: new Set(), fills: [], colorOrder: [] },
+    3: { drawnSegments: new Set(), fills: [], colorOrder: [] },
+    4: { drawnSegments: new Set(), fills: [], colorOrder: [] }
+  }
+};
+
+/* ============================================================================
+   BLOC 2: CONSTRUCCIÓ DE LA GRAELLA BASE OCTOGONAL EN COORDENADES [0, 1]
+   - Aquí es defineixen les línies de la graella base compartida pels 4 models.
+   - Totes les coordenades estan normalitzades entre 0.0 (esquerra/dalt) i 1.0 (dreta/baix).
+   ============================================================================ */
+const EPS = 1e-5;
+
+// Mides del disseny (normalitzades a [0,1]), mesurades sobre els models de referència
+const OCT_R = 0.41;        // radi de l'octàgon exterior (vèrtexs a 0°, 45°, 90°...)
+// Les puntes de l'estrella es calculen perquè les seves arestes caiguin EXACTAMENT sobre les rectes dels vèrtexs:
+const STAR_LONG = OCT_R * Math.cos((67.5 * Math.PI) / 180) / Math.cos(Math.PI / 4); // punts llargs (22.5° + 45°·k)
+const STAR_SHORT = OCT_R * Math.tan((22.5 * Math.PI) / 180);                          // punts curts (45°·k)
+function ptKey(p) { return `${Math.round(p.x * 10000)},${Math.round(p.y * 10000)}`; }
+function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+
+// Calcula la intersecció entre dos segments AB i CD
+function segmentIntersection(A, B, C, D) {
+  const denom = (B.x - A.x) * (D.y - C.y) - (B.y - A.y) * (D.x - C.x);
+  if (Math.abs(denom) < EPS) return null;
+  const t = ((C.x - A.x) * (D.y - C.y) - (C.y - A.y) * (D.x - C.x)) / denom;
+  const u = ((C.x - A.x) * (B.y - A.y) - (C.y - A.y) * (B.x - A.x)) / denom;
+  if (t >= -EPS && t <= 1 + EPS && u >= -EPS && u <= 1 + EPS) {
+    return {
+      x: Math.max(0, Math.min(1, A.x + t * (B.x - A.x))),
+      y: Math.max(0, Math.min(1, A.y + t * (B.y - A.y)))
+    };
+  }
+  return null;
+}
+
+// Retalla una recta que passa per P amb angle theta dins del quadrat [0, 1] x [0, 1]
+function clipLineToBox(P, theta) {
+  const dx = Math.cos(theta), dy = Math.sin(theta);
+  const pts = [];
+  if (Math.abs(dx) > EPS) {
+    for (const xEdge of [0, 1]) {
+      const t = (xEdge - P.x) / dx;
+      const y = P.y + t * dy;
+      if (y >= -EPS && y <= 1 + EPS) pts.push({ x: xEdge, y: Math.max(0, Math.min(1, y)) });
+    }
+  }
+  if (Math.abs(dy) > EPS) {
+    for (const yEdge of [0, 1]) {
+      const t = (yEdge - P.y) / dy;
+      const x = P.x + t * dx;
+      if (x >= -EPS && x <= 1 + EPS) pts.push({ x: Math.max(0, Math.min(1, x)), y: yEdge });
+    }
+  }
+  const unique = [];
+  for (const p of pts) {
+    if (!unique.some(q => dist(p, q) < 1e-4)) unique.push(p);
+  }
+  return unique.length >= 2 ? [unique[0], unique[1]] : null;
+}
+
+// Genera els vèrtexs d'un octògon regular centrat a (0.5, 0.5)
+function getOctagonVertices(radius, offsetDeg = 0) {
+  const verts = [];
+  for (let k = 0; k < 8; k++) {
+    const ang = ((k * 45 + offsetDeg) * Math.PI) / 180;
+    verts.push({
+      x: 0.5 + radius * Math.cos(ang),
+      y: 0.5 + radius * Math.sin(ang)
+    });
+  }
+  return verts;
+}
+
+
+// Punt a distància r del centre i angle deg (en graus, sentit horari perquè l'eix Y va cap avall)
+function polarPt(r, deg) {
+  const a = (deg * Math.PI) / 180;
+  return { x: 0.5 + r * Math.cos(a), y: 0.5 + r * Math.sin(a) };
+}
+
+// 16 vèrtexs de l'estrella interior: k parell = punt curt (45°·k/2), k senar = punt llarg (22.5° + 45°·j)
+function getStarVertices() {
+  const v = [];
+  for (let k = 0; k < 16; k++) v.push(polarPt(k % 2 === 0 ? STAR_SHORT : STAR_LONG, k * 22.5));
+  return v;
+}
+
+// 8 punts llargs. L[j] està a l'angle 22.5° + 45°·j
+function getLongPoints() {
+  const v = [];
+  for (let j = 0; j < 8; j++) v.push(polarPt(STAR_LONG, 22.5 + 45 * j));
+  return v;
+}
+function longPtAt(deg) {
+  const j = ((Math.round((deg - 22.5) / 45) % 8) + 8) % 8;
+  return getLongPoints()[j];
+}
+
+// Semirecta des de P en la direcció deg fins al marc del quadrat
+function rayFrom(P, deg) {
+  const th = (deg * Math.PI) / 180, dx = Math.cos(th), dy = Math.sin(th);
+  const seg = clipLineToBox(P, th);
+  if (!seg) return null;
+  const q = seg.find(p => (p.x - P.x) * dx + (p.y - P.y) * dy > EPS);
+  return q ? [P, q] : null;
+}
+
+// Construeix totes les línies base i les subdivideix en segments elementals
+function buildBaseGrid() {
+  const rawLines = [];
+  const C = { x: 0.5, y: 0.5 };
+
+  // 1. Marc exterior del quadrat
+  rawLines.push([{ x: 0, y: 0 }, { x: 1, y: 0 }]);
+  rawLines.push([{ x: 1, y: 0 }, { x: 1, y: 1 }]);
+  rawLines.push([{ x: 1, y: 1 }, { x: 0, y: 1 }]);
+  rawLines.push([{ x: 0, y: 1 }, { x: 0, y: 0 }]);
+
+  // 2. Eixos centrals i diagonals
+  for (const deg of [0, 45, 90, 135]) {
+    const seg = clipLineToBox(C, (deg * Math.PI) / 180);
+    if (seg) rawLines.push(seg);
+  }
+
+  // 3. Octògon exterior
+  const octOuter = getOctagonVertices(OCT_R, 0);
+  for (let k = 0; k < 8; k++) {
+    rawLines.push([octOuter[k], octOuter[(k + 1) % 8]]);
+    // Raigs des de cada vèrtex de l'octàgon en direccions de la trama (±22.5°, ±67.5°)
+    for (const deg of [22.5, 67.5, 112.5, 157.5]) {
+      const seg = clipLineToBox(octOuter[k], (deg * Math.PI) / 180);
+      if (seg) rawLines.push(seg);
+    }
+  }
+
+  // 4. Rectes pel centre que passen pels punts mitjos de les arestes de l'octògon
+  for (const deg of [22.5, 67.5, 112.5, 157.5]) {
+    const seg = clipLineToBox(C, (deg * Math.PI) / 180);
+    if (seg) rawLines.push(seg);
+  }
+
+  // 5. Estrella interior de 16 vèrtexs (8 punts llargs + 8 punts curts)
+  const star = getStarVertices();
+  for (let k = 0; k < 16; k++) rawLines.push([star[k], star[(k + 1) % 16]]);
+
+  // 6. Cordes entre punts llargs separats 90° (formen dos quadrats girats 22.5°)
+  const L = getLongPoints();
+  for (let j = 0; j < 8; j++) rawLines.push([L[j], L[(j + 2) % 8]]);
+
+  // Registre de punts: dos punts a menys d'1e-4 es consideren el mateix (evita micro-segments i trams duplicats)
+  const registry = [];
+  const snap = p => {
+    for (const q of registry) if (dist(p, q) < 1e-4) return q;
+    const c = { x: p.x, y: p.y };
+    registry.push(c);
+    return c;
+  };
+  const onLine = (P, A, B) => {
+    const d = dist(A, B);
+    const cross = Math.abs((P.x - A.x) * (B.y - A.y) - (P.y - A.y) * (B.x - A.x)) / d;
+    const dot = ((P.x - A.x) * (B.x - A.x) + (P.y - A.y) * (B.y - A.y)) / d;
+    return cross < 1e-4 && dot > -1e-4 && dot < d + 1e-4;
+  };
+
+  const elementalSegments = [];
+  const segSet = new Set();
+
+  for (let i = 0; i < rawLines.length; i++) {
+    const [A, B] = rawLines[i];
+    const pointsOnLine = [snap(A), snap(B)];
+    const addPt = p => { const c = snap(p); if (!pointsOnLine.includes(c)) pointsOnLine.push(c); };
+    for (let j = 0; j < rawLines.length; j++) {
+      if (i === j) continue;
+      const [C2, D2] = rawLines[j];
+      const inter = segmentIntersection(A, B, C2, D2);
+      if (inter) addPt(inter);
+      // Rectes que se superposen: els extrems de l'altra recta també parteixen aquesta
+      if (onLine(C2, A, B)) addPt(C2);
+      if (onLine(D2, A, B)) addPt(D2);
+    }
+    pointsOnLine.sort((p1, p2) => dist(A, p1) - dist(A, p2));
+    for (let k = 0; k < pointsOnLine.length - 1; k++) {
+      const p1 = pointsOnLine[k], p2 = pointsOnLine[k + 1];
+      if (dist(p1, p2) < 1e-4) continue;
+      const id = [ptKey(p1), ptKey(p2)].sort().join("|");
+      if (!segSet.has(id)) {
+        segSet.add(id);
+        elementalSegments.push({ id, p1, p2 });
+      }
+    }
+  }
+  return elementalSegments;
+}
+
+const GRID_SEGMENTS = buildBaseGrid();
+
+/* ============================================================================
+   BLOC 3: DEFINICIÓ DELS 4 MODELS (TRAÇAT MODEL DE CADA PATRÓ)
+   ----------------------------------------------------------------------------
+   >>> AQUÍ ÉS ON POTS MODIFICAR EL TRAÇAT DE CADA MODEL! <<<
+   Cada model té una llista de línies guia `targetLines: [ [P1, P2], ... ]`.
+   El programa selecciona automàticament tots els segments elementals de la
+   graella que cauen sobre aquestes línies guia.
+   ============================================================================ */
+function pointOnSegment(P, A, B) {
+  const dAB = dist(A, B);
+  if (dAB < EPS) return false;
+  const cross = Math.abs((P.x - A.x) * (B.y - A.y) - (P.y - A.y) * (B.x - A.x)) / dAB;
+  if (cross > 0.0004) return false;
+  const dot = (P.x - A.x) * (B.x - A.x) + (P.y - A.y) * (B.y - A.y);
+  return dot >= -0.0004 * dAB && dot <= dAB * dAB + 0.0004 * dAB;
+}
+
+function resolveModelSegments(targetLines) {
+  const matched = new Set();
+  for (const seg of GRID_SEGMENTS) {
+    const mid = { x: (seg.p1.x + seg.p2.x) / 2, y: (seg.p1.y + seg.p2.y) / 2 };
+    for (const [A, B] of targetLines) {
+      if (pointOnSegment(seg.p1, A, B) && pointOnSegment(seg.p2, A, B) && pointOnSegment(mid, A, B)) {
+        matched.add(seg.id);
+        break;
+      }
+    }
+  }
+  return matched;
+}
+
+function buildModels() {
+  const octOuter = getOctagonVertices(OCT_R, 0);
+  const octEdges = [];
+  for (let k = 0; k < 8; k++) octEdges.push([octOuter[k], octOuter[(k + 1) % 8]]);
+
+  const C = { x: 0.5, y: 0.5 };
+  const star = getStarVertices();
+  const P = longPtAt;                          // punt llarg a l'angle indicat
+  const ray = deg => rayFrom(P(deg), deg);     // des del punt llarg cap al marc
+  const centerRay = deg => rayFrom(C, deg);    // des del centre cap al marc
+  const rad = deg => (deg * Math.PI) / 180;
+
+  // --- MODEL 1: octàgon + 3 línies trencades (marc → punt llarg → marc) + 3 radis des del centre ---
+  const model1Lines = [
+    ...octEdges,
+    ray(-112.5), [P(-112.5), P(-22.5)], ray(-22.5),     // marc → A → B → marc
+    [P(-112.5), P(157.5)], ray(157.5),                  // A → D → marc
+    ray(112.5), [P(112.5), P(22.5)], ray(22.5),         // marc → F → E → marc
+    centerRay(-157.5), centerRay(-67.5), centerRay(67.5) // 3 radis des del centre
+  ].filter(Boolean);
+
+  // --- MODEL 2: octàgon + estrella de 16 vèrtexs + 8 raigs des dels punts llargs fins al marc ---
+  const model2Lines = [...octEdges];
+  for (let k = 0; k < 16; k++) model2Lines.push([star[k], star[(k + 1) % 16]]);
+  for (let j = 0; j < 8; j++) model2Lines.push(rayFrom(P(22.5 + 45 * j), 22.5 + 45 * j));
+  const model2 = model2Lines.filter(Boolean);
+
+  // --- MODEL 3: octàgon + 2 diàmetres (22.5° i 112.5°) + quadrat girat + 4 raigs des dels seus vèrtexs ---
+  const sq = [67.5, 157.5, -112.5, -22.5];
+  const model3Lines = [
+    ...octEdges,
+    clipLineToBox(C, rad(22.5)),
+    clipLineToBox(C, rad(112.5)),
+    ...sq.map((d, i) => [P(d), P(sq[(i + 1) % 4])]),
+    ...sq.map(d => ray(d))
+  ].filter(Boolean);
+
+  // --- MODEL 4 (Ampliació): sense model, dibuix lliure ---
+
+  return {
+    1: resolveModelSegments(model1Lines),
+    2: resolveModelSegments(model2),
+    3: resolveModelSegments(model3Lines),
+    4: new Set() // Ampliació: no hi ha model
+  };
+}
+
+const MODELS = buildModels();
+
+/* ============================================================================
+   BLOC 3b: ACOLORIT PER ZONES (CUBELL / FLOOD-FILL)
+   - Cada clic desa un punt (normalitzat 0..1) i un color.
+   - Les zones es calculen per inundació de píxels, limitades pels traços de l'alumne
+     (o pels del model si encara no n'ha repassat cap).
+   ============================================================================ */
+const PAD = 20;
+const SEG_BY_ID = new Map(GRID_SEGMENTS.map(sg => [sg.id, sg]));
+const fillBuffers = {};
+for (const id of [1, 2, 3, 4]) {
+  const c = document.createElement("canvas");
+  c.width = 440; c.height = 440;
+  fillBuffers[id] = c;
+}
+let fillsStale = true;
+
+// 8 punts simètrics (grup D8: reflexions respecte als eixos i diagonals)
+function symmetryPoints(nx, ny) {
+  const dx = nx - 0.5, dy = ny - 0.5;
+  return [[dx, dy], [-dx, dy], [dx, -dy], [-dx, -dy], [dy, dx], [-dy, dx], [dy, -dx], [-dy, -dx]]
+    .map(([a, b]) => ({ x: 0.5 + a, y: 0.5 + b }));
+}
+
+function rebuildFillBuffer(patId) {
+  const buf = fillBuffers[patId];
+  const ctx = buf.getContext("2d");
+  const W = buf.width;
+  ctx.clearRect(0, 0, W, W);
+  const userObj = state.userData[patId];
+  if (!userObj.fills.length) return;
+  const size = W - PAD * 2;
+
+  // Màscara: fons blanc, límits en negre
+  const mask = document.createElement("canvas");
+  mask.width = W; mask.height = W;
+  const m = mask.getContext("2d");
+  m.fillStyle = "#ffffff";
+  m.fillRect(0, 0, W, W);
+  m.strokeStyle = "#000000";
+  m.lineWidth = 3.5;
+  m.lineCap = "round";
+  m.strokeRect(PAD, PAD, size, size);
+  const ids = userObj.drawnSegments.size > 0 ? userObj.drawnSegments : MODELS[patId];
+  for (const id of ids) {
+    const sg = SEG_BY_ID.get(id);
+    if (!sg) continue;
+    m.beginPath();
+    m.moveTo(PAD + sg.p1.x * size, PAD + sg.p1.y * size);
+    m.lineTo(PAD + sg.p2.x * size, PAD + sg.p2.y * size);
+    m.stroke();
+  }
+  const mData = m.getImageData(0, 0, W, W).data;
+  const out = ctx.getImageData(0, 0, W, W);
+  const px = out.data;
+
+  for (const f of userObj.fills) {
+    const sx = Math.floor(PAD + f.x * size), sy = Math.floor(PAD + f.y * size);
+    if (sx < 0 || sx >= W || sy < 0 || sy >= W) continue;
+    if (mData[(sy * W + sx) * 4] < 128) continue; // clic sobre una línia
+    const num = parseInt(f.hex.replace("#", ""), 16);
+    const r = (num >> 16) & 255, g = (num >> 8) & 255, b = num & 255;
+    const visited = new Uint8Array(W * W);
+    const stack = [sx, sy];
+    visited[sy * W + sx] = 1;
+    while (stack.length) {
+      const y = stack.pop(), x = stack.pop();
+      const i4 = (y * W + x) * 4;
+      px[i4] = r; px[i4 + 1] = g; px[i4 + 2] = b; px[i4 + 3] = 255;
+      const nbrs = [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]];
+      for (const [nx, ny] of nbrs) {
+        if (nx < 0 || ny < 0 || nx >= W || ny >= W) continue;
+        const ni = ny * W + nx;
+        if (!visited[ni] && mData[ni * 4] > 180) { visited[ni] = 1; stack.push(nx, ny); }
+      }
+    }
+  }
+  // Eixampla el color 2 px per sota dels traços, perquè no quedi cap vora clara entre el color i la línia negra
+  for (let pass = 0; pass < 2; pass++) {
+    const src = px.slice();
+    for (let y = 0; y < W; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 4;
+        if (src[i + 3] !== 0) continue;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (!dx && !dy) continue;
+            const nx = x + dx, ny = y + dy;
+            if (nx < 0 || ny < 0 || nx >= W || ny >= W) continue;
+            const j = (ny * W + nx) * 4;
+            if (src[j + 3] !== 0) {
+              px[i] = src[j]; px[i + 1] = src[j + 1]; px[i + 2] = src[j + 2]; px[i + 3] = 255;
+              dy = 2; break;
+            }
+          }
+        }
+      }
+    }
+  }
+  ctx.putImageData(out, 0, 0);
+}
+
+/* ============================================================================
+   BLOC 4: RENDERITZAT DELS CANVAS (REFERÈNCIA I ÀREA DE TREBALL)
+   ============================================================================ */
+const canvasRef = document.getElementById("canvas-ref");
+const ctxRef = canvasRef.getContext("2d");
+const canvasWork = document.getElementById("canvas-work");
+const ctxWork = canvasWork.getContext("2d");
+
+function drawBoard(ctx, isReference) {
+  const W = ctx.canvas.width;
+  const H = ctx.canvas.height;
+  const pad = 20;
+  const size = W - pad * 2;
+  const toPx = p => ({ x: pad + p.x * size, y: pad + p.y * size });
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, W, H);
+
+  const patId = state.currentPattern;
+  const modelSegs = MODELS[patId];
+  const userObj = state.userData[patId];
+
+  // Ampliació: no hi ha model de referència
+  if (isReference && patId === 4) {
+    ctx.fillStyle = "#64748b";
+    ctx.textAlign = "center";
+    ctx.font = "bold 20px system-ui, sans-serif";
+    ctx.fillText("Ampliació: dibuix lliure", W / 2, H / 2 - 10);
+    ctx.font = "15px system-ui, sans-serif";
+    ctx.fillText("No hi ha model. Dissenya el teu propi patró", W / 2, H / 2 + 18);
+    ctx.fillText("a la graella de la dreta i acoloreix-lo.", W / 2, H / 2 + 38);
+    ctx.textAlign = "start";
+    return;
+  }
+
+  // 2. Graella base (molt suau a la referència, ben visible al canvas de treball)
+  ctx.lineCap = "round";
+  for (const seg of GRID_SEGMENTS) {
+    const a = toPx(seg.p1), b = toPx(seg.p2);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = isReference ? "#e2e8f0" : "#cbd5e1";
+    ctx.lineWidth = isReference ? 0.8 : 1.15;
+    ctx.stroke();
+  }
+
+  // 2b. Zones acolorides: tapen la graella base però queden per sota dels traços de l'alumne
+  if (!isReference) ctx.drawImage(fillBuffers[patId], 0, 0);
+
+  // 3. Traços del model (a l'esquerra) o traços repassats per l'alumne (a la dreta)
+  const activeSet = isReference ? modelSegs : userObj.drawnSegments;
+  for (const seg of GRID_SEGMENTS) {
+    if (!activeSet.has(seg.id)) continue;
+    const a = toPx(seg.p1), b = toPx(seg.p2);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+
+    if (!isReference && state.showCheck) {
+      // Verd si pertany al model, taronja si sobra
+      ctx.strokeStyle = modelSegs.has(seg.id) ? "#16a34a" : "#ea580c";
+    } else {
+      ctx.strokeStyle = "#1e293b";
+    }
+    ctx.lineWidth = 3.2;
+    ctx.stroke();
+  }
+
+  // 4. Vèrtexs destacats en Mode Suport PSI
+  if (!isReference && state.psiMode) {
+    const oct = getOctagonVertices(OCT_R, 0);
+    for (const v of oct) {
+      const pv = toPx(v);
+      ctx.beginPath();
+      ctx.arc(pv.x, pv.y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = "#d97706";
+      ctx.fill();
+    }
+  }
+}
+
+function updatePatternUI() {
+  const free = state.currentPattern === 4;
+  document.getElementById("h-ref").textContent = free
+    ? "1. Ampliació (sense model)"
+    : "1. Patró de referència (Observa)";
+  document.getElementById("h-work").textContent = free
+    ? "2. Graella de treball (dissenya el teu patró i acoloreix)"
+    : "2. Graella de reproducció (Repassa i acoloreix)";
+  document.getElementById("btn-check").style.display = free ? "none" : "";
+  document.getElementById("btn-scaffold").style.display = state.psiMode && !free ? "inline-block" : "none";
+  if (free) state.showCheck = false;
+}
+
+function renderAll() {
+  if (fillsStale) { rebuildFillBuffer(state.currentPattern); fillsStale = false; }
+  drawBoard(ctxRef, true);
+  drawBoard(ctxWork, false);
+  updateOrderLog();
+}
+
+/* ============================================================================
+   BLOC 5: INTERACCIÓ AMB EL RATOLÍ / TÀCTIL (REPASSAR I ACOLORIR)
+   ============================================================================ */
+let isPointerDown = false;
+let drawAction = "add"; // "add" o "remove"
+
+function distToSegmentPx(px, py, x1, y1, x2, y2) {
+  const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+  if (l2 === 0) return Math.hypot(px - x1, py - y1);
+  let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+}
+
+function getCanvasCoords(e) {
+  const rect = canvasWork.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  return {
+    x: ((clientX - rect.left) / rect.width) * canvasWork.width,
+    y: ((clientY - rect.top) / rect.height) * canvasWork.height
+  };
+}
+
+function findNearestSegment(x, y) {
+  const pad = 20, size = canvasWork.width - pad * 2;
+  let best = null, minD = 12; // radi d'imantatge de 12 px
+  for (const seg of GRID_SEGMENTS) {
+    const x1 = pad + seg.p1.x * size, y1 = pad + seg.p1.y * size;
+    const x2 = pad + seg.p2.x * size, y2 = pad + seg.p2.y * size;
+    const d = distToSegmentPx(x, y, x1, y1, x2, y2);
+    if (d < minD) { minD = d; best = seg; }
+  }
+  return best;
+}
+
+function handlePointer(e, isStart) {
+  const { x, y } = getCanvasCoords(e);
+  const userObj = state.userData[state.currentPattern];
+
+  if (state.tool === "fill") {
+    if (!isStart) return;
+    const size = canvasWork.width - PAD * 2;
+    const nx = (x - PAD) / size, ny = (y - PAD) / size;
+    if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return;
+    const pts = document.getElementById("chk-sym").checked ? symmetryPoints(nx, ny) : [{ x: nx, y: ny }];
+    const grp = Date.now() + Math.random();
+    for (const p of pts) userObj.fills.push({ x: p.x, y: p.y, hex: state.selectedColor.hex, name: state.selectedColor.name, grp });
+    if (!userObj.colorOrder.some(c => c.hex === state.selectedColor.hex)) {
+      userObj.colorOrder.push(state.selectedColor);
+    }
+    fillsStale = true;
+    renderAll();
+    return;
+  }
+
+  const seg = findNearestSegment(x, y);
+  if (!seg) return;
+  if (isStart) {
+    drawAction = userObj.drawnSegments.has(seg.id) ? "remove" : "add";
+  }
+  if (drawAction === "add") userObj.drawnSegments.add(seg.id);
+  else userObj.drawnSegments.delete(seg.id);
+  fillsStale = true;
+  renderAll();
+}
+
+canvasWork.addEventListener("pointerdown", e => { isPointerDown = true; handlePointer(e, true); });
+canvasWork.addEventListener("pointermove", e => { if (isPointerDown && state.tool === "pen") handlePointer(e, false); });
+window.addEventListener("pointerup", () => { isPointerDown = false; });
+
+/* ============================================================================
+   BLOC 6: CONTROLS D'INTERFÍCIE, SUPORT PSI I EXPORTACIÓ PNG
+   ============================================================================ */
+function updateOrderLog() {
+  const order = state.userData[state.currentPattern].colorOrder;
+  const el = document.getElementById("order-log");
+  if (!order.length) {
+    el.innerHTML = "<strong>Ordre cromàtic seguit:</strong> Encara no s'ha aplicat cap color.";
+    return;
+  }
+  el.innerHTML = "<strong>Ordre cromàtic seguit:</strong> " + order.map((c, idx) =>
+    `<span class="order-chip"><span class="dot" style="background:${c.hex};border:1px solid #94a3b8;"></span>${idx + 1}r · ${c.name}</span>`
+  ).join(" → ");
+}
+
+// Selector de patrons
+document.querySelectorAll("#pattern-selector button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#pattern-selector button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.currentPattern = Number(btn.dataset.pat);
+    state.showCheck = false;
+    fillsStale = true;
+    updatePatternUI();
+    renderAll();
+  });
+});
+
+// Eines
+document.getElementById("tool-pen").addEventListener("click", () => {
+  state.tool = "pen";
+  document.getElementById("tool-pen").classList.add("active");
+  document.getElementById("tool-fill").classList.remove("active");
+});
+document.getElementById("tool-fill").addEventListener("click", () => {
+  state.tool = "fill";
+  document.getElementById("tool-fill").classList.add("active");
+  document.getElementById("tool-pen").classList.remove("active");
+});
+
+document.getElementById("btn-undo").addEventListener("click", () => {
+  const userObj = state.userData[state.currentPattern];
+  if (state.tool === "fill" && userObj.fills.length) {
+    const g = userObj.fills[userObj.fills.length - 1].grp;
+    while (userObj.fills.length && userObj.fills[userObj.fills.length - 1].grp === g) userObj.fills.pop();
+    // Recalcula l'ordre cromàtic amb els colors que queden
+    userObj.colorOrder = [];
+    for (const f of userObj.fills) {
+      if (!userObj.colorOrder.some(c => c.hex === f.hex)) userObj.colorOrder.push({ name: f.name, hex: f.hex });
+    }
+  } else if (userObj.drawnSegments.size) {
+    const arr = Array.from(userObj.drawnSegments);
+    userObj.drawnSegments.delete(arr[arr.length - 1]);
+  }
+  fillsStale = true;
+  renderAll();
+});
+
+document.getElementById("btn-clear").addEventListener("click", () => {
+  state.userData[state.currentPattern] = { drawnSegments: new Set(), fills: [], colorOrder: [] };
+  state.showCheck = false;
+  fillsStale = true;
+  renderAll();
+});
+
+// Mode Suport PSI i Bastida
+document.getElementById("btn-psi").addEventListener("click", e => {
+  state.psiMode = !state.psiMode;
+  e.target.classList.toggle("psi-active", state.psiMode);
+  document.getElementById("psi-banner").classList.toggle("visible", state.psiMode);
+  updatePatternUI();
+  renderAll();
+});
+
+document.getElementById("btn-scaffold").addEventListener("click", () => {
+  const modelSegs = Array.from(MODELS[state.currentPattern]);
+  const userObj = state.userData[state.currentPattern];
+  const count = Math.ceil(modelSegs.length * 0.35);
+  for (let i = 0; i < count; i++) userObj.drawnSegments.add(modelSegs[i]);
+  fillsStale = true;
+  renderAll();
+});
+
+document.getElementById("btn-check").addEventListener("click", () => {
+  state.showCheck = !state.showCheck;
+  renderAll();
+});
+
+// Exportació en PDF (A4, 2 pàgines, els 4 patrons) per a Google Classroom
+function dataUrlToBytes(u) {
+  const bin = atob(u.split(",")[1]);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return arr;
+}
+
+// Genera un PDF mínim on cada pàgina és una imatge JPEG a pàgina completa (A4 = 595 x 842 pt)
+function buildPdf(pages) {
+  const enc = new TextEncoder();
+  const chunks = [];
+  const offsets = [];
+  let len = 0;
+  const push = x => { const u = typeof x === "string" ? enc.encode(x) : x; chunks.push(u); len += u.length; };
+  const startObj = n => { offsets[n] = len; push(`${n} 0 obj\n`); };
+
+  push("%PDF-1.4\n");
+  const kids = pages.map((_, i) => `${5 + 3 * i} 0 R`).join(" ");
+  startObj(1); push("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  startObj(2); push(`<< /Type /Pages /Kids [${kids}] /Count ${pages.length} >>\nendobj\n`);
+  pages.forEach((pg, i) => {
+    const img = 3 + 3 * i, content = 4 + 3 * i, page = 5 + 3 * i;
+    // Objectes numerats consecutivament: img, content, page
+    startObj(img);
+    push(`<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.jpeg.length} >>\nstream\n`);
+    push(pg.jpeg); push("\nendstream\nendobj\n");
+    const cs = "q 595 0 0 842 0 0 cm /Im0 Do Q";
+    startObj(content); push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream\nendobj\n`);
+    startObj(page);
+    push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 ${img} 0 R >> >> /Contents ${content} 0 R >>\nendobj\n`);
+  });
+  const total = 3 + 3 * pages.length;
+  const xrefPos = len;
+  push(`xref\n0 ${total}\n0000000000 65535 f \n`);
+  for (let n = 1; n < total; n++) push(String(offsets[n]).padStart(10, "0") + " 00000 n \n");
+  push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+
+  const out = new Uint8Array(len);
+  let pos = 0;
+  for (const c of chunks) { out.set(c, pos); pos += c.length; }
+  return out;
+}
+
+document.getElementById("btn-export").addEventListener("click", () => {
+  const titol = document.getElementById("inp-titol").value || "Exercici 07b: Trobar patrons";
+  const nom = document.getElementById("inp-nom").value || "";
+  const data = document.getElementById("inp-data").value || "";
+  const PW = 1240, PH = 1754, M = 60, SQ = 540, GAP = 40;
+  const NAMES = { 1: "Patró 1 · Model 1", 2: "Patró 2 · Model 2", 3: "Patró 3 · Model 3", 4: "Patró 4 · Ampliació (dibuix lliure)" };
+
+  // Desa l'estat visual actual i el restaura en acabar
+  const saved = { pat: state.currentPattern, check: state.showCheck, psi: state.psiMode };
+  state.showCheck = false;
+  state.psiMode = false;
+
+  const renderSquares = id => {
+    state.currentPattern = id;
+    rebuildFillBuffer(id);
+    const mk = isRef => {
+      const c = document.createElement("canvas");
+      c.width = 440; c.height = 440;
+      drawBoard(c.getContext("2d"), isRef);
+      return c;
+    };
+    return { ref: mk(true), work: mk(false) };
+  };
+
+  const pages = [];
+  for (const group of [[1, 2], [3, 4]]) {
+    const pc = document.createElement("canvas");
+    pc.width = PW; pc.height = PH;
+    const ctx = pc.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, PW, PH);
+    ctx.imageSmoothingQuality = "high";
+
+    // Capçalera
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 36px sans-serif";
+    ctx.fillText(titol, M, 80);
+    ctx.font = "24px sans-serif";
+    ctx.fillStyle = "#475569";
+    ctx.fillText(`Alumne/a: ${nom || "________________________"}      Data: ${data || "____________"}`, M, 120);
+    ctx.font = "20px sans-serif";
+    ctx.fillText("Observa el patró de l'esquerra i reprodueix-lo a la graella de la dreta. Acoloreix-lo seguint un ordre.", M, 156);
+
+    group.forEach((id, row) => {
+      const y0 = 200 + row * 740;
+      const sq = renderSquares(id);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 26px sans-serif";
+      ctx.fillText(NAMES[id], M, y0 + 28);
+      ctx.drawImage(sq.ref, M, y0 + 46, SQ, SQ);
+      ctx.drawImage(sq.work, M + SQ + GAP, y0 + 46, SQ, SQ);
+
+      // Ordre cromàtic seguit
+      const order = state.userData[id].colorOrder;
+      ctx.font = "20px sans-serif";
+      ctx.fillStyle = "#475569";
+      let cx = M + SQ + GAP;
+      const cy = y0 + 46 + SQ + 36;
+      ctx.fillText("Ordre de colors:", M, cy);
+      if (!order.length) {
+        ctx.fillText("—", cx, cy);
+      } else {
+        order.forEach((c, i) => {
+          ctx.fillStyle = c.hex;
+          ctx.fillRect(cx, cy - 18, 20, 20);
+          ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1;
+          ctx.strokeRect(cx, cy - 18, 20, 20);
+          ctx.fillStyle = "#1e293b";
+          const label = `${i + 1}r ${c.name}`;
+          ctx.fillText(label, cx + 28, cy);
+          cx += 28 + ctx.measureText(label).width + 24;
+        });
+      }
+    });
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "18px sans-serif";
+    ctx.fillText("3r ESO · Educació Plàstica, Visual i Audiovisual · Art geomètric andalusí", M, PH - 40);
+
+    pages.push({ w: PW, h: PH, jpeg: dataUrlToBytes(pc.toDataURL("image/jpeg", 0.95)) });
+  }
+
+  // Restaura la vista
+  state.currentPattern = saved.pat;
+  state.showCheck = saved.check;
+  state.psiMode = saved.psi;
+  fillsStale = true;
+  renderAll();
+
+  const blob = new Blob([buildPdf(pages)], { type: "application/pdf" });
+  const link = document.createElement("a");
+  const safe = (nom || "alumne").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+  link.download = `trobar-patrons-${safe}.pdf`;
+  link.href = URL.createObjectURL(blob);
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+});
+
+// Inicialitza paleta de colors
+const swatchesDiv = document.getElementById("swatches");
+COLORS.forEach((col, i) => {
+  const btn = document.createElement("div");
+  btn.className = "swatch" + (i === 0 ? " selected" : "");
+  btn.style.background = col.hex;
+  btn.title = col.name;
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".swatch").forEach(s => s.classList.remove("selected"));
+    btn.classList.add("selected");
+    state.selectedColor = col;
+    state.tool = "fill";
+    document.getElementById("tool-fill").classList.add("active");
+    document.getElementById("tool-pen").classList.remove("active");
+  });
+  swatchesDiv.appendChild(btn);
+});
+
+// Data d'avui per defecte i primer renderitzat
+document.getElementById("inp-data").valueAsDate = new Date();
+renderAll();
+</script>
+</body>
+</html>
